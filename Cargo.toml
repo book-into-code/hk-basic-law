@@ -1,0 +1,28 @@
+[package]
+name = "hk-basic-law"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "用 Rust 表达香港基本法的结构、权利义务及可计算的条件"
+license-file = "LICENSE"
+repository = "https://github.com/doodlewind/hk-basic-law"
+homepage = "https://doodlewind.github.io/hk-basic-law/"
+readme = "README.md"
+publish = false
+default-run = "basic-law"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "basic-law"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true
+panic = "abort"
+
+[dependencies]

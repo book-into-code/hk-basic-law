@@ -1,0 +1,195 @@
+//! sh web/build.sh 会生成独立的交互图谱与研读本。构建时无需下载第三方 crate。
+use hk_basic_law::rules::scenarios::SCENARIOS;
+use std::{env, fs, io, path::PathBuf};
+
+fn base64(bytes: &[u8]) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
+    for bytes in bytes.chunks(3) {
+        let word = (u32::from(bytes[0]) << 16)
+            | (u32::from(*bytes.get(1).unwrap_or(&0)) << 8)
+            | u32::from(*bytes.get(2).unwrap_or(&0));
+        for i in 0..4 {
+            let index = (word >> (18 - i * 6)) & 63;
+            out.push(if i <= bytes.len() {
+                TABLE[index as usize] as char
+            } else {
+                '='
+            });
+        }
+    }
+    out
+}
+
+// 直接嵌入模块，浏览器展示的函数由本次构建的源文件提取。
+type Module = (&'static str, &'static str);
+
+macro_rules! module {
+    ($path:literal) => {
+        ($path, include_str!(concat!("../", $path)))
+    };
+}
+
+fn source_for(id: &str) -> (Module, &'static str) {
+    let voting = module!("src/rules/voting.rs");
+    let election = module!("src/rules/election.rs");
+    let office = module!("src/rules/office.rs");
+    let procedure = module!("src/rules/procedure.rs");
+    let bill = module!("src/rules/bill.rs");
+    let scope = module!("src/rules/scope.rs");
+    let lease = module!("src/rules/lease.rs");
+    match id {
+        "apply" => (bill, "apply"),
+        "government" | "member" => (voting, "ordinary_vote"),
+        "repass" | "censure" => (voting, "special_vote"),
+        "impeach" => (voting, "impeachment"),
+        "amend" => (voting, "amendment"),
+        "nominate" => (election, "chief_nomination"),
+        "ballot" => (election, "chief_ballot"),
+        "functional" | "district" | "committee" => (election, "legco_nomination"),
+        "quota" => (election, "composition"),
+        "chief" | "president" | "official" => (office, "screen"),
+        "term" => (office, "consecutive_terms"),
+        "acting" => (office, "acting_officer"),
+        "tribunal" => (office, "tribunal"),
+        "draft" => (procedure, "screen"),
+        "refer" => (procedure, "interpretation_referral"),
+        "reserve" => (procedure, "backing"),
+        "rent" => (procedure, "annual_rent_cents"),
+        "dissolve" => (bill, "dissolution"),
+        "dispute" => (bill, "disputed_bill"),
+        "legacy" => (scope, "retention"),
+        "return" => (scope, "return_local_law"),
+        "office" => (scope, "mainland_office"),
+        "privacy" => (scope, "communications_exception"),
+        "profession" => (scope, "new_profession"),
+        "passport" => (scope, "passport"),
+        "continuity" => (scope, "continuity"),
+        "lease" => (lease, "lease_window"),
+        _ => panic!("请指定 {id} 的函数名"),
+    }
+}
+
+struct Snippet {
+    file: &'static str,
+    line: usize,
+    code: String,
+}
+
+fn function_code(id: &str) -> Snippet {
+    let ((file, src), tag) = source_for(id);
+    let signature = format!("fn {tag}(");
+    let offset = src
+        .lines()
+        .position(|l| l.contains(&signature))
+        .expect("找不到函数");
+    let mut lines = src.lines().skip(offset);
+    let first = lines.next().expect("找不到可展示的函数");
+    let indent = first.len() - first.trim_start().len();
+    let mut out = String::from(first.trim_start());
+    for line in lines {
+        out.push('\n');
+        out.push_str(line.get(indent..).unwrap_or(line));
+        if line.trim() == "}" && line.len() == indent + 1 {
+            return Snippet {
+                file,
+                line: offset + 1,
+                code: out,
+            };
+        }
+    }
+    panic!("未找到 {tag} 函数结尾");
+}
+
+const LICENSE: &str = include_str!("../LICENSE");
+
+fn assemble(template: &str, styles: &str, script: &str, wasm: &[u8]) -> String {
+    let mut functions = vec![];
+    let mut refs = vec![];
+    for id in SCENARIOS.iter().map(|s| s.id).chain(["apply"]) {
+        let src = function_code(id);
+        functions.push(format!("{}: '{}'", id, base64(src.code.as_bytes())));
+        refs.push(format!("{}:['{}',{}]", id, src.file, src.line));
+    }
+    let notice = format!(
+        r#"<details class="license"><summary>许可协议 · MITNC-1.0</summary><pre>{}</pre></details>"#,
+        LICENSE
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+    );
+    template
+        .replace("<!--ICONS-->", include_str!("../web/icons.svg"))
+        .replace("<!--LICENSE-->", &notice)
+        .replace("/*STYLES*/", styles)
+        .replace("/*CONTROLS*/", include_str!("../web/controls.css"))
+        .replace("/*APP*/", script)
+        .replace("/*SHARED*/", include_str!("../web/shared.js"))
+        .replace("/*FUNCTIONS*/", &functions.join(",\n"))
+        .replace("/*LOCATIONS*/", &refs.join(",\n"))
+        .replace("/*WASM*/", &base64(wasm))
+}
+
+fn main() -> io::Result<()> {
+    let dir =
+        env::var_os("CARGO_TARGET_DIR").map_or_else(|| PathBuf::from("target"), PathBuf::from);
+    let wasm = fs::read(dir.join("wasm32-unknown-unknown/release/hk_basic_law.wasm"))
+        .expect("请先运行 sh web/build.sh");
+    assert!(wasm.starts_with(b"\0asm") && wasm.len() > 10_000);
+    let reader = assemble(
+        include_str!("../web/index.html"),
+        include_str!("../web/style.css"),
+        include_str!("../web/app.js"),
+        &wasm,
+    );
+    // 保留单独导出研读本的用法。
+    if let Some(output) = env::args_os().nth(1).map(PathBuf::from) {
+        if let Some(parent) = output.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        return fs::write(output, reader);
+    }
+    let atlas = assemble(
+        include_str!("../web/atlas/index.html"),
+        include_str!("../web/atlas/style.css"),
+        concat!(
+            "/*SHARED*/\n",
+            include_str!("../web/atlas/core.js"),
+            "\n",
+            include_str!("../web/atlas/subjects.js"),
+            "\n",
+            include_str!("../web/atlas/map.js"),
+            "\n",
+            include_str!("../web/atlas/lab.js"),
+            "\n",
+            include_str!("../web/atlas/router.js")
+        ),
+        &wasm,
+    );
+    fs::create_dir_all("dist")?;
+    fs::write("dist/index.html", atlas)?;
+    fs::write("dist/reader.html", reader)?;
+    fs::write("dist/LICENSE.txt", LICENSE)?;
+    fs::write("dist/.nojekyll", "")?;
+    println!("已生成 dist/index.html（交互图谱）与 dist/reader.html（研读本）");
+    Ok(())
+}
+
+#[test]
+fn bundles_all_function_sources() {
+    assert_eq!(base64(&[]), "");
+    assert_eq!(base64(b"f"), "Zg==");
+    assert_eq!(base64(b"fo"), "Zm8=");
+    assert_eq!(base64(b"foo"), "Zm9v");
+    for id in SCENARIOS.iter().map(|s| s.id).chain(["apply"]) {
+        let snippet = function_code(id);
+        let src = &snippet.code;
+        assert!(src.starts_with("pub ") && src.ends_with('}'));
+        assert_eq!(src.matches('{').count(), src.matches('}').count());
+        let (module, _) = source_for(id);
+        for (a, b) in src.lines().zip(module.1.lines().skip(snippet.line - 1)) {
+            assert_eq!(a.trim_start(), b.trim_start());
+        }
+    }
+    assert!(SCENARIOS.iter().all(|s| s.fields.len() <= 6));
+}

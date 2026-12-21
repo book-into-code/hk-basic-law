@@ -1,0 +1,4 @@
+/target/
+/.official/
+/dist/
+.DS_Store
