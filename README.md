@@ -1,24 +1,24 @@
 # 用 Rust 重写香港基本法
 
-[**打开交互图谱**](https://books-as-code.github.io/hk-basic-law/)　·　[逐条研读本](https://books-as-code.github.io/hk-basic-law/reader.html)　·　[下载离线版](https://github.com/books-as-code/hk-basic-law/releases/latest)　·　[条文源码](src/book)　·　[演算函数](src/rules)
+[**打开交互图谱**](https://books-into-code.github.io/hk-basic-law/)　·　[逐条研读本](https://books-into-code.github.io/hk-basic-law/reader.html)　·　[下载离线版](https://github.com/books-into-code/hk-basic-law/releases/latest)　·　[条文源码](src/book)　·　[演算函数](src/rules)
 
-两页首次打开均显示**繁體中文（香港）**。在页首点击「繁 / 简」即可切换，也可直接打开[简体图谱](https://books-as-code.github.io/hk-basic-law/?lang=sc)或[简体研读本](https://books-as-code.github.io/hk-basic-law/reader.html?lang=sc)。繁简均可搜索。切换时保留已填票数、当前条文和查阅路径，Rust 源码保持原样，便于复制运行。
+两页首次打开均显示**繁體中文（香港）**。在页首点击「繁 / 简」即可切换，也可直接打开[简体图谱](https://books-into-code.github.io/hk-basic-law/?lang=sc)或[简体研读本](https://books-into-code.github.io/hk-basic-law/reader.html?lang=sc)。繁简均可搜索。切换时保留已填票数、当前条文和查阅路径，Rust 源码保持原样，便于复制运行。
 
 同样是 90 人出席、50 票赞成，为什么换一种提案方式，结果就变了？
 
-打开[立法会表决](https://books-as-code.github.io/hk-basic-law/#lab/government)，从「政府法案」切到「议员个人提案」。票数保持不变，右侧会显示究竟哪一组未过半。尝试把第二组的赞成票从 20 改到 26，再对照 [Rust 函数](https://books-as-code.github.io/hk-basic-law/#code/member)。
+打开[立法会表决](https://books-into-code.github.io/hk-basic-law/#lab/government)，从「政府法案」切到「议员个人提案」。票数保持不变，右侧会显示究竟哪一组未过半。尝试把第二组的赞成票从 20 改到 26，再对照 [Rust 函数](https://books-into-code.github.io/hk-basic-law/#code/member)。
 
 本项目把《中华人民共和国香港特别行政区基本法》的序言、九章 160 条正文和三个附件写成 Rust 类型，按 50 个主体整理 336 项规范。32 个演算场景覆盖九章。命令行与网页运行同一套 Rust 规则，网页通过 WebAssembly 在本机执行。
 
-[![香港基本法图谱的立法会主页，展示议席构成和相关条文](docs/home.webp)](https://books-as-code.github.io/hk-basic-law/)
+[![香港基本法图谱的立法会主页，展示议席构成和相关条文](docs/home.webp)](https://books-into-code.github.io/hk-basic-law/)
 
 <details>
 <summary>在 iPhone Safari 中查看图谱与第二十七条的繁简对照</summary>
 
 <p>
-  <a href="https://books-as-code.github.io/hk-basic-law/?lang=tc"><img width="31%" alt="繁体图谱的立法会主页" src="docs/safari-atlas.webp"></a>
-  <a href="https://books-as-code.github.io/hk-basic-law/reader.html?lang=tc#27"><img width="31%" alt="繁体研读本的第二十七条" src="docs/safari-reader.webp"></a>
-  <a href="https://books-as-code.github.io/hk-basic-law/reader.html?lang=sc#27"><img width="31%" alt="简体研读本的第二十七条" src="docs/safari-reader-sc.webp"></a>
+  <a href="https://books-into-code.github.io/hk-basic-law/?lang=tc"><img width="31%" alt="繁体图谱的立法会主页" src="docs/safari-atlas.webp"></a>
+  <a href="https://books-into-code.github.io/hk-basic-law/reader.html?lang=tc#27"><img width="31%" alt="繁体研读本的第二十七条" src="docs/safari-reader.webp"></a>
+  <a href="https://books-into-code.github.io/hk-basic-law/reader.html?lang=sc#27"><img width="31%" alt="简体研读本的第二十七条" src="docs/safari-reader-sc.webp"></a>
 </p>
 
 截图来自 iPhone 17 模拟器中的 Safari。点击图片即可打开对应页面。
@@ -29,23 +29,23 @@
 
 | 入口 | 可以试一试 |
 | --- | --- |
-| [主体](https://books-as-code.github.io/hk-basic-law/#people) | 切换到「香港居民」，只看「权利」。点一行转述，侧栏会定位到对应段落。 |
-| [条文](https://books-as-code.github.io/hk-basic-law/#article/27) | 从第 27 条进入第 39 条，对照关联条目和政府网站的简体、繁体及英文文本。 |
-| [关联](https://books-as-code.github.io/hk-basic-law/#links/49) | 沿第 49、50、70、52 条追踪法案重议与重选。每条连线对应一个编辑标注，可能是原文引用或延伸阅读。 |
-| [总谱](https://books-as-code.github.io/hk-basic-law/#score/75) | 每列是一条正文。按主体或规范性质切换行，缩放图谱或拖动标尺，点色块查阅相关段落。 |
-| [演算](https://books-as-code.github.io/hk-basic-law/#lab/nominate) | 调整行政长官提名在五个界别中的分布，分别查看总人数与各界别门槛。 |
-| [源码](https://books-as-code.github.io/hk-basic-law/#code/flow) | 回放法案发回、重议、解散、重选与签署的路径。把第一轮赞成票改为 59，观察 `Bill::apply` 停在哪个状态。 |
+| [主体](https://books-into-code.github.io/hk-basic-law/#people) | 切换到「香港居民」，只看「权利」。点一行转述，侧栏会定位到对应段落。 |
+| [条文](https://books-into-code.github.io/hk-basic-law/#article/27) | 从第 27 条进入第 39 条，对照关联条目和政府网站的简体、繁体及英文文本。 |
+| [关联](https://books-into-code.github.io/hk-basic-law/#links/49) | 沿第 49、50、70、52 条追踪法案重议与重选。每条连线对应一个编辑标注，可能是原文引用或延伸阅读。 |
+| [总谱](https://books-into-code.github.io/hk-basic-law/#score/75) | 每列是一条正文。按主体或规范性质切换行，缩放图谱或拖动标尺，点色块查阅相关段落。 |
+| [演算](https://books-into-code.github.io/hk-basic-law/#lab/nominate) | 调整行政长官提名在五个界别中的分布，分别查看总人数与各界别门槛。 |
+| [源码](https://books-into-code.github.io/hk-basic-law/#code/flow) | 回放法案发回、重议、解散、重选与签署的路径。把第一轮赞成票改为 59，观察 `Bill::apply` 停在哪个状态。 |
 
-交互参考[西游演算](https://books-as-code.github.io/xiyouji/)。点侧栏里的主体或条文可继续追读，顶部路径可以逐层返回。按 `Esc` 收起侧栏，按 `/` 搜索，用左右方向键翻条。选「整页打开」即可得到对应的分享链接。
+交互参考[西游演算](https://books-into-code.github.io/xiyouji/)。点侧栏里的主体或条文可继续追读，顶部路径可以逐层返回。按 `Esc` 收起侧栏，按 `/` 搜索，用左右方向键翻条。选「整页打开」即可得到对应的分享链接。
 
 <details>
 <summary>查看表决、条文关联和法案回放截图</summary>
 
-[![同样的赞成票在两组分别计算](docs/vote.webp)](https://books-as-code.github.io/hk-basic-law/#lab/member)
+[![同样的赞成票在两组分别计算](docs/vote.webp)](https://books-into-code.github.io/hk-basic-law/#lab/member)
 
-[![第 49 条的双向条文关联](docs/graph.webp)](https://books-as-code.github.io/hk-basic-law/#links/49)
+[![第 49 条的双向条文关联](docs/graph.webp)](https://books-into-code.github.io/hk-basic-law/#links/49)
 
-[![法案回放将当前步骤与实际 Rust 代码对照](docs/flow.webp)](https://books-as-code.github.io/hk-basic-law/#code/flow)
+[![法案回放将当前步骤与实际 Rust 代码对照](docs/flow.webp)](https://books-into-code.github.io/hk-basic-law/#code/flow)
 
 </details>
 
@@ -56,7 +56,7 @@
 使用 Rust 1.85 或以上版本。库和命令行均无第三方 crate 依赖。
 
 ```sh
-git clone https://github.com/books-as-code/hk-basic-law.git
+git clone https://github.com/books-into-code/hk-basic-law.git
 cd hk-basic-law
 cargo run --offline -- 75
 cargo run --offline -- run government 40 30 50 20
