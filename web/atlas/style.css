@@ -720,3 +720,4 @@ dialog::backdrop{background:#11233352}
   .code-grid:has(#walk) .explain{scroll-margin-top:calc(var(--head) + 245px)}
 }
 @media(max-height:600px){.code-grid:has(#walk) .source-box{position:relative;top:auto}}
+/*RUST_CSS*/

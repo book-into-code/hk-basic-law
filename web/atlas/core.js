@@ -5,8 +5,8 @@ const uniq=a=>[...new Set(a)];
 const count=(a,fn)=>a.reduce((n,x)=>n+Number(fn(x)),0);
 const pressed=v=>' aria-pressed="'+Boolean(v)+'"';
 const main=$('main');
-const paths={people:'主体',article:'条文',links:'关联',score:'总谱',lab:'演算',code:'源码'};
-const defaults={people:'立法会',article:'75',links:'49',score:'75',lab:'government',code:'flow'};
+const paths={rust:'Rust 源码',people:'主体',article:'条文',links:'关联',score:'总谱',lab:'演算',code:'源码'};
+const defaults={rust:'ClauseQuery',people:'立法会',article:'27',links:'49',score:'27',lab:'government',code:'flow'};
 const path=(view,arg)=>'#'+view+'/'+encodeURIComponent(arg);
 const objectAt=n=>/^\d{1,3}$/.test(n)?entries[Number(n)]:null;
 const chapter=p=>p.chapter?'第'+han[p.chapter]+'章':p.id?'附件':'序言';
@@ -54,6 +54,7 @@ function actions(p){
   return `<div class="actions">
     <a href="${path('links',p.id)}">${icon('network')}关联图</a>
     <a href="${path('code',p.id)}">${icon('code')}条文源码</a>
+    <a href="${apiLink('Provision',p.id)}">Provision</a>
     <a href="reader.html#${p.id}">${icon('book')}研读本</a>
     ${p.chapter?`<a href="${path('score',p.id)}">${icon('bars')}总谱</a>`:''}</div>`;
 }
@@ -151,7 +152,7 @@ function showMatches(){
     const i=input&&!exact&&!number?p.clauses.findIndex(c=>match(c.join(' '))):-1;
     return articleRow(p,i<0?'':i,i<0?'':p.clauses[i][2]);
   }).join('');
-  const html=labels+(rows?`<h3>${input?'条文 · '+results.length:'常用条文'}</h3>${rows}`:'')+
+  const html=apiMatches(input,match)+labels+(rows?`<h3>${input?'条文 · '+results.length:'常用条文'}</h3>${rows}`:'')+
     (rules.length?`<h3>演算 · ${rules.length}</h3>${ruleRows(rules)}`:'');
   mount($('matches'), html||'<p class="empty">未找到匹配项。可试「通讯」「立法会」或「75」。</p>');
   $('matches').scrollTop=0;

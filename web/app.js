@@ -1,5 +1,5 @@
 /*SHARED*/
-let mode='book', openChapter, sourceMode='article';
+let mode='book', openChapter, sourceMode='article', codeOpen=true;
 const link = (p, id) => '#'+p.id+(id?'/'+id:'');
 function redirectRule(s) {
   const item = s.sources.includes(current.id) ? current : entries[s.sources[0]];
@@ -52,9 +52,20 @@ function renderCode() {
   activeCode = sourceMode==='function' ? decoder.decode(bytes(functions[scenario.id])) : current.rust;
   mount($('code-tabs'), `${icon('code')}<button data-source="article" aria-pressed="${sourceMode==='article'}">条文定义</button>`+
     (scenario?`<button data-source="function" aria-pressed="${sourceMode==='function'}">演算函数</button>`:''));
-  $('rust-code').innerHTML = activeCode.split('\n').map((line,i)=>`<span class="line" data-line="${i+1}">${highlighted(line)||' '}</span>`).join('');
+  const [file,lineNo] = sourceMode==='function'?sourceRefs[scenario.id]:[current.file,current.line];
+  mount($('code-location'),outside('/*REPOSITORY*//blob/main/'+file+'#L'+lineNo,file+':'+lineNo)+
+    `<a href="index.html#rust/ClauseQuery/${current.id}">ClauseQuery ${icon('arrow')}</a>`);
+  $('rust-code').innerHTML = activeCode.split('\n').map((line,i)=>`<span class="line" data-line="${lineNo+i}">${highlighted(line)||' '}</span>`).join('');
   $('rust-code').scrollTop = 0;
+  showCode();
   $('code-box').classList.toggle('long',activeCode.split('\n').length>10);
+}
+
+function showCode() {
+  $('code-content').hidden=!codeOpen;
+  $('toggle-code').setAttribute('aria-expanded',String(codeOpen));
+  writeAttr($('toggle-code'),'aria-label',codeOpen?'收起代码':'展开代码');
+  writeAttr($('toggle-code'),'title',codeOpen?'收起代码':'展开代码');
 }
 
 function renderArticle() {
@@ -75,12 +86,18 @@ function renderArticle() {
   mount($('article'), `
    <div class="crumbs"><span>${crumb}</span><div class="page-nav">${pageLink(p.id-1,true)}${pageLink(p.id+1,false)}</div></div>
    <h1><span>${p.han}</span>${escapeHTML(p.title)}</h1>
+   <div class="code-box" id="code-box">
+     <div class="code-head"><div id="code-tabs"></div>
+       <button id="copy-code" class="plain" title="复制 Rust 代码" aria-label="复制 Rust 代码">${icon('copy')}<span>复制</span></button>
+       <button id="toggle-code" aria-controls="code-content">${icon('chevron','down')}</button>
+     </div>
+     <div id="code-content">
+       <pre id="rust-code" tabindex="0" aria-label="Rust 源代码"></pre>
+       <div id="code-location"></div>
+     </div>
+   </div>
    <div class="section-label"><span>条文转述</span><i></i>${outside(p.url,'政府网站原文')}</div>
    <div class="clauses">${clauses}</div>
-   <div class="code-box" id="code-box">
-     <div class="code-head"><div id="code-tabs"></div><button id="copy-code" class="plain" title="复制 Rust 代码" aria-label="复制 Rust 代码">${icon('copy')}复制</button></div>
-     <pre id="rust-code" tabindex="0" aria-label="Rust 源代码"></pre>
-   </div>
    <div class="section-label"><span>关联阅读</span><i></i></div>
    <div class="related">${related}</div>
    <footer><div class="source-links">政府网站　${languageLink(p.url,'简体','zh-Hans')} ${languageLink(p.url.replace('/sc/','/tc/'),'繁體','zh-Hant-HK')} ${outside(p.url.replace('/sc/','/en/'),'English')}</div>
@@ -151,7 +168,7 @@ function navigate(href, showPanel=false) {
 }
 function render(showPanel=false) {
   const match=location.hash.match(/^#(\d{1,3})(?:\/([a-z]+))?$/);
-  const p=match && entries[Number(match[1])] || entries[75];
+  const p=match && entries[Number(match[1])] || entries[27];
   const wanted=match && Object.hasOwn(byName,match[2]) ? byName[match[2]] : undefined;
   const s=wanted?.sources.includes(p.id)?wanted:preferred(p);
   displayEntry(p,s,showPanel);
@@ -230,7 +247,7 @@ function events() {
       redirectRule(byName[d.rule]);
       if(target.closest('.vote-modes')) $('panel').querySelector('[data-rule="'+d.rule+'"]')?.focus({preventScroll:true});
     } else if(d.source) {
-      sourceMode=d.source;renderCode();
+      sourceMode=d.source;codeOpen=true;renderCode();
       $('code-tabs').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
     } else if(d.change) {
       const el=target.parentElement.querySelector('input');
@@ -241,6 +258,7 @@ function events() {
       case 'shade': case 'menu-close': toggleMenu(false);$('menu-open').focus();break;
       case 'about-open': $('about').showModal();break;
       case 'about-close': $('about').close();break;
+      case 'toggle-code': codeOpen=!codeOpen;showCode();break;
       case 'copy-code': copyCode();break;
       case 'reset-fields': memory.delete(memoryKey(scenario));renderPanel();$('reset-fields').focus({preventScroll:true});break;
       case 'jump': jumpToPanel();break;
@@ -274,5 +292,5 @@ try {
   render();
 } catch(error) {
   console.error(error);
-  mount($('article'), '<h1>无法载入研读本</h1><p>请用支持 WebAssembly 的浏览器打开完整文件，或在项目下运行 cargo run -- 75。</p>');
+  mount($('article'), '<h1>无法载入研读本</h1><p>请用支持 WebAssembly 的浏览器打开完整文件，或在项目下运行 cargo run -- rust 27。</p>');
 }

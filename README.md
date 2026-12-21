@@ -1,100 +1,98 @@
-# 用 Rust 重写香港基本法
+# 用 Rust 重寫《香港基本法》
 
-[**打开交互图谱**](https://book-into-code.github.io/hk-basic-law/)　·　[逐条研读本](https://book-into-code.github.io/hk-basic-law/reader.html)　·　[下载离线版](https://github.com/book-into-code/hk-basic-law/releases/latest)　·　[条文源码](src/book)　·　[演算函数](src/rules)
+[**打開 Rust 源碼**](https://book-into-code.github.io/hk-basic-law/)　·　[逐條研讀](https://book-into-code.github.io/hk-basic-law/reader.html)　·　[條文定義](src/book)　·　[演算函數](src/rules)　·　[下載離線版](https://github.com/book-into-code/hk-basic-law/releases/latest)
 
-两页首次打开均显示**繁體中文（香港）**。在页首点击「繁 / 简」即可切换，也可直接打开[简体图谱](https://book-into-code.github.io/hk-basic-law/?lang=sc)或[简体研读本](https://book-into-code.github.io/hk-basic-law/reader.html?lang=sc)。繁简均可搜索。切换时保留已填票数、当前条文和查阅路径，Rust 源码保持原样，便于复制运行。
+[第二十七條](src/book/rights.rs#L21-L25)有幾項轉述把香港居民列為權利主體？把範圍擴至整個第三章呢？條文 `Provision` 和章 `Chapter` 都實作了 [`trait ClauseQuery`](src/book/query.rs)，兩次查詢用的是同一個 `rights_of` 方法。
 
-同样是 90 人出席、50 票赞成，为什么换一种提案方式，结果就变了？
+```rust
+use hk_basic_law::{article, Actor::香港居民, ClauseQuery};
 
-打开[立法会表决](https://book-into-code.github.io/hk-basic-law/#lab/government)，从「政府法案」切到「议员个人提案」。票数保持不变，右侧会显示究竟哪一组未过半。尝试把第二组的赞成票从 20 改到 26，再对照 [Rust 函数](https://book-into-code.github.io/hk-basic-law/#code/member)。
+let law = article(27).unwrap();
+let chapter = law.chapter().unwrap();
 
-本项目把《中华人民共和国香港特别行政区基本法》的序言、九章 160 条正文和三个附件写成 Rust 类型，按 50 个主体整理 336 项规范。32 个演算场景覆盖九章。命令行与网页运行同一套 Rust 规则，网页通过 WebAssembly 在本机执行。
+assert_eq!(law.rights_of(香港居民).count(), 3);
+assert_eq!(chapter.rights_of(香港居民).count(), 12);
+```
 
-[![香港基本法图谱的立法会主页，展示议席构成和相关条文](docs/home.webp)](https://book-into-code.github.io/hk-basic-law/)
+[![香港基本法 Rust 源碼，左列為類型目錄，右列逐行顯示 ClauseQuery 的定義、第二十七條的查詢結果及可執行示例](docs/home.webp)](https://book-into-code.github.io/hk-basic-law/#rust/ClauseQuery)
 
-<details>
-<summary>在 iPhone Safari 中查看图谱与第二十七条的繁简对照</summary>
+在[源碼頁](https://book-into-code.github.io/hk-basic-law/#rust/ClauseQuery)點 `rights_of` 旁的數字，再選「整章」，示例和結果會一起改變。切回「本條」，翻到[第二十八條](https://book-into-code.github.io/hk-basic-law/#rust/ClauseQuery/28)比較 `for_actor` 和 `rights_of`。書中把人身自由這一項標作「保障」，所以前者找到一項，後者找到零項。數字只反映本書的分類。
 
-<p>
-  <a href="https://book-into-code.github.io/hk-basic-law/?lang=tc"><img width="31%" alt="繁体图谱的立法会主页" src="docs/safari-atlas.webp"></a>
-  <a href="https://book-into-code.github.io/hk-basic-law/reader.html?lang=tc#27"><img width="31%" alt="繁体研读本的第二十七条" src="docs/safari-reader.webp"></a>
-  <a href="https://book-into-code.github.io/hk-basic-law/reader.html?lang=sc#27"><img width="31%" alt="简体研读本的第二十七条" src="docs/safari-reader-sc.webp"></a>
-</p>
+本書把《中華人民共和國香港特別行政區基本法》的序言、九章 160 條正文和三個附件寫成 Rust，按 50 個主體整理 336 項規範。命令列與網頁共用查詢方法及 32 個演算場景。網頁透過 WebAssembly 在本機執行 Rust。
 
-截图来自 iPhone 17 模拟器中的 Safari。点击图片即可打开对应页面。
+## 從類型讀條文
 
-</details>
-
-## 怎样读这张图谱
-
-| 入口 | 可以试一试 |
+| Rust 定義 | 可以動手試的地方 |
 | --- | --- |
-| [主体](https://book-into-code.github.io/hk-basic-law/#people) | 切换到「香港居民」，只看「权利」。点一行转述，侧栏会定位到对应段落。 |
-| [条文](https://book-into-code.github.io/hk-basic-law/#article/27) | 从第 27 条进入第 39 条，对照关联条目和政府网站的简体、繁体及英文文本。 |
-| [关联](https://book-into-code.github.io/hk-basic-law/#links/49) | 沿第 49、50、70、52 条追踪法案重议与重选。每条连线对应一个编辑标注，可能是原文引用或延伸阅读。 |
-| [总谱](https://book-into-code.github.io/hk-basic-law/#score/75) | 每列是一条正文。按主体或规范性质切换行，缩放图谱或拖动标尺，点色块查阅相关段落。 |
-| [演算](https://book-into-code.github.io/hk-basic-law/#lab/nominate) | 调整行政长官提名在五个界别中的分布，分别查看总人数与各界别门槛。 |
-| [源码](https://book-into-code.github.io/hk-basic-law/#code/flow) | 回放法案发回、重议、解散、重选与签署的路径。把第一轮赞成票改为 59，观察 `Bill::apply` 停在哪个状态。 |
+| [`struct Provision`](https://book-into-code.github.io/hk-basic-law/#rust/Provision) | 拖動條號，對照 `id`、`clauses` 和 `links` 旁的值。點行號上方的檔名可跳至 GitHub 原始碼。 |
+| [`struct Clause`](https://book-into-code.github.io/hk-basic-law/#rust/Clause) | 選一項轉述，看它的主體 `Actor`、性質 `Kind` 和文字 `text` 怎樣配對。 |
+| [`enum Actor`](https://book-into-code.github.io/hk-basic-law/#rust/Actor) | 從詞表進入「香港居民」，沿側欄追讀相關條文。 |
+| [`条文!`](https://book-into-code.github.io/hk-basic-law/#rust/provision_macro) | 讀宏定義，再[逐行對照第二十七條](https://book-into-code.github.io/hk-basic-law/#code/27)的轉述。 |
+| [`Bill::apply`](https://book-into-code.github.io/hk-basic-law/#code/flow) | 逐步回放法案發回、重議、解散、重選與簽署。把第一輪贊成票改為 59，觀察法案停在哪個階段。 |
 
-交互参考[西游演算](https://book-into-code.github.io/xiyouji/)。点侧栏里的主体或条文可继续追读，顶部路径可以逐层返回。按 `Esc` 收起侧栏，按 `/` 搜索，用左右方向键翻条。选「整页打开」即可得到对应的分享链接。
+也可從[條文](https://book-into-code.github.io/hk-basic-law/#article/27)對照政府原文，沿[關聯圖](https://book-into-code.github.io/hk-basic-law/#links/49)追讀第 49、50、70、52 條，或在[全書總譜](https://book-into-code.github.io/hk-basic-law/#score/75)按主體和規範性質查閱各條。按 `/` 搜尋，左右方向鍵翻條，`Esc` 收起側欄。互動設計參考[西遊演算](https://book-into-code.github.io/xiyouji/)。
 
-<details>
-<summary>查看表决、条文关联和法案回放截图</summary>
+兩頁首次開啟均顯示**繁體中文（香港）**。用頁首的「繁 / 简」切換，或直接開啟[简体源码页](https://book-into-code.github.io/hk-basic-law/?lang=sc)和[简体研读本](https://book-into-code.github.io/hk-basic-law/reader.html?lang=sc)。繁簡均可搜尋。程式碼保留原檔的字形，方便複製執行。研讀本先顯示 `条文!`，收起程式碼即可連續閱讀轉述。
 
-[![同样的赞成票在两组分别计算](docs/vote.webp)](https://book-into-code.github.io/hk-basic-law/#lab/member)
+> 這是獨立的編程與研讀專案。條題、分類、轉述和關聯均由專案整理。演算只核對列明的輸入和條件，不能認定居留權、候選資格、法律效力或案件結果。涉及具體問題，請核對正式法律文本、相關解釋和適用法例。
 
-[![第 49 条的双向条文关联](docs/graph.webp)](https://book-into-code.github.io/hk-basic-law/#links/49)
+## 在本機執行
 
-[![法案回放将当前步骤与实际 Rust 代码对照](docs/flow.webp)](https://book-into-code.github.io/hk-basic-law/#code/flow)
-
-</details>
-
-> 这是独立的编程与研读项目。条题、规范分类、转述和关联均为项目整理。演算只检查列明的输入和条件，不能认定居留权、候选资格、法律效力或案件结果。涉及具体问题，请核对正式法律文本、相关解释和适用法例。
-
-## 先试一次表决
-
-使用 Rust 1.85 或以上版本。库和命令行均无第三方 crate 依赖。
+使用 Rust 1.85 或以上版本。函式庫和命令列工具均無第三方 crate 依賴。
 
 ```sh
 git clone https://github.com/book-into-code/hk-basic-law.git
 cd hk-basic-law
+cargo run --offline -- rust 27
+cargo run --offline -- actor 香港居民 权利
+cargo test --offline --test query
+cargo doc --offline --no-deps --lib --open
+```
+
+### 試算一次表決
+
+[立法會表決](https://book-into-code.github.io/hk-basic-law/#lab/government)中，同樣是 90 人出席、50 票贊成，為甚麼換一種提案，結果就變了？切換到「議員個人提案」，把第二組的贊成票從 20 改為 26，再對照 [`ordinary_vote`](https://book-into-code.github.io/hk-basic-law/#code/member)。
+
+```sh
 cargo run --offline -- 75
 cargo run --offline -- run government 40 30 50 20
 cargo run --offline -- run member     40 30 50 20
 ```
 
-四个数字依次是选举委员会组出席、该组赞成、功能团体与分区直接选举合组出席、该组赞成。两组合计 90 人到会，达到开会所需的 45 人。
+四個數字依次是選舉委員會組出席、該組贊成、功能團體與分區直接選舉合組出席、該組贊成。兩組合計 90 人到會，達到開會所需的 45 人。
 
-| 演算 | 计算 | 结果 |
+| 演算 | 計算 | 結果 |
 | --- | --- | --- |
-| 政府法案 | 合计 50 票，90 人出席时需 46 票 | 达到普通表决门槛 |
-| 议员个人提案 | 两组分别得 30 和 20 票，各需 21 和 26 票 | 第二组差 6 票 |
+| 政府法案 | 合計 50 票，90 人出席時需 46 票 | 達到普通表決門檻 |
+| 議員個人提案 | 兩組分別得 30 和 20 票，各需 21 和 26 票 | 第二組差 6 票 |
 
-这只演示一般程序。分母包括出席但未投赞成票的议员。特别表决另有规则，法案通过后的签署公布也有独立条件。参阅[第 75、76 条](https://www.basiclaw.gov.hk/sc/basiclaw/chapter4.html)及[附件二第七项](https://www.basiclaw.gov.hk/sc/basiclaw/annex2.html)。
+本例只演示一般程序。分母包括出席但未投贊成票的議員。特別表決另有規則，法案通過後的簽署公佈也有獨立條件。參閱[第 75、76 條](https://www.basiclaw.gov.hk/tc/basiclaw/chapter4.html)及[附件二第七項](https://www.basiclaw.gov.hk/tc/basiclaw/annex2.html)。
 
-## 查询与演算
+### 查詢與演算
 
-| 在 `cargo run --` 后输入 | 用途 |
+命令列接受下表所示的簡體參數。網頁可用繁體或簡體搜尋同一組條文。
+
+| 在 `cargo run --` 後輸入 | 用途 |
 | --- | --- |
-| `目录`、`章 四` | 列出篇章与条号 |
-| `全文` | 按顺序输出全书的结构化转述和出处 |
-| `27`、`第二十七条`、`序言`、`附件二` | 阅读条文转述及关联条文，获取官网链接 |
-| `代码 44` | 查看实际的 Rust 宏表达 |
-| `搜索 通讯 秘密` | 在转述、主体及规范性质中同时查找多个词 |
-| `主体`、`主体 香港居民 权利` | 列出词表，或筛选主体及规范性质 |
-| `演算` | 列出全部场景、参数顺序和默认示例值 |
-| `演算 nominate 129 14 15 15 15` | 检查总提名数和每个界别的最低人数 |
-| `演算 dispute 60 60 1` | 跟踪两届立法会通过同一原案且再拒签的路径 |
-| `演算 lease 19850527 20470630 0 0` | 检查第 121 条的日期和契约类型 |
-| `演算 amend 36 24 60 1` | 分别核对第 159 条特区提案所需的三项同意 |
+| `目录`、`章 四` | 列出篇章與條號 |
+| `全文` | 按順序輸出全書的結構化轉述和出處 |
+| `27`、`第二十七条`、`序言`、`附件二` | 閱讀條文轉述及關聯條文，獲取政府網站連結 |
+| `代码 44` | 查看實際的 Rust 宏表達 |
+| `搜索 通讯 秘密` | 在轉述、主體及規範性質中同時查找多個詞 |
+| `主体`、`主体 香港居民 权利` | 列出詞表，或篩選主體及規範性質 |
+| `演算` | 列出全部場景、參數順序和預設示例值 |
+| `演算 nominate 129 14 15 15 15` | 檢查總提名數和每個界別的最低人數 |
+| `演算 dispute 60 60 1` | 追蹤兩屆立法會通過同一原案且再拒簽的路徑 |
+| `演算 lease 19850527 20470630 0 0` | 檢查第 121 條的日期和契約類型 |
+| `演算 amend 36 24 60 1` | 分別核對第 159 條特區提案所需的三項同意 |
 
-示例值不代表任何实际事件。演算省略全部参数时使用示例输入，布尔值用 `1` 或 `0`。输入冲突、缺少参数或条号错误时程序返回退出码 `2`。条件未满足时仍成功完成计算，返回 `0`，并指出未满足的项目。
+示例值不代表任何實際事件。演算省略全部參數時使用示例輸入，布林值用 `1` 或 `0`。輸入衝突、缺少參數或條號錯誤時程式傳回結束碼 `2`。條件未滿足時仍成功完成計算，傳回 `0`，並指出未滿足的項目。
 
-在阅读器中按 `/` 搜索，按左右方向键翻条。进入「规则演算」可以按主题切换示例。「条文定义」显示宏调用，「演算函数」展示构建时从相应 Rust 模块提取的函数。演算输入只保留在当前页面内存中。浏览器允许本地存储时，网页会记住显示语言和图谱配色。
+進入「規則演算」可以按主題切換示例。「條文定義」顯示宏的用法，「演算函數」展示建置時從相應 Rust 模組提取的函數。演算輸入只保留在當前頁面記憶體中。瀏覽器允許本機儲存時，網頁會記住顯示語言和源碼頁配色。
 
-## Rust API
+## 條文宏與演算 API
 
-[条文宏](src/book/mod.rs)将主体和规范性质映射为枚举，避免把「授权」「义务」「禁止」「例外」混作同一种判断。下面取自[第三章](src/book/rights.rs)，可在所属模块中使用。
+[條文宏](src/book/mod.rs)將主體和規範性質映射為枚舉，避免把「授權」「義務」「禁止」「例外」混作同一種判斷。以下取自[第三章](src/book/rights.rs)，可在所屬模組中使用。
 
 ```rust
 条文!(27, "表达、集会与劳工权利", [39, 41, 144, 147],
@@ -104,7 +102,7 @@ cargo run --offline -- run member     40 30 50 20
 )
 ```
 
-在同一项目的 `examples/` 下可直接调用库。
+把以下程式存為 `examples/vote.rs`，執行 `cargo run --offline --example vote` 即可看到各項檢查結果。
 
 ```rust
 use hk_basic_law::{article, rules::{Division, OrdinaryMotion, ordinary_vote}};
@@ -121,30 +119,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-- [票数](src/rules/voting.rs)使用整数区分过半数、全体三分之二和出席者三分之二。演示按附件二 90 席计算，不推断实际空缺、主持人投票资格或议事规则中的特别情况。
-- [法案](src/rules/bill.rs)用 `Stage` 和 `Event` 描述第 49、50、52、70、76 条的普通法案争议路径。非法转移不改变原状态，未把“可解散”写成自动解散。月份由输入确认，不折算成固定天数。
-- [选举](src/rules/election.rs)和[公职](src/rules/office.rs)只检查所列人数与身份前提，默认输入的提名和投票有效，且已去重。任期示例只计紧接之前的完整任期。
-- [土地契约](src/rules/lease.rs)和[金额计算](src/rules/procedure.rs)分开处理。年租计算假设已另行确认适用第 121 条，以整港元输入，以港仙返回，不自动推断第 122 条的特殊情形。
-- [其他前提](src/rules/scope.rs)由使用者给出事实，程序不负责解释「抵触」「需要」等概念。
+- [票數](src/rules/voting.rs)使用整數區分過半數、全體三分之二和出席者三分之二。演示按附件二 90 席計算，不推斷實際空缺、主持人投票資格或議事規則中的特別情況。
+- [法案](src/rules/bill.rs)用 `Stage` 和 `Event` 描述第 49、50、52、70、76 條的普通法案爭議路徑。非法轉移不改變原狀態，未把「可解散」寫成自動解散。月份由輸入確認，不折算成固定天數。
+- [選舉](src/rules/election.rs)和[公職](src/rules/office.rs)只檢查所列人數與身份前提，預設輸入的提名和投票有效，且已去重。任期示例只計緊接之前的完整任期。
+- [土地契約](src/rules/lease.rs)和[金額計算](src/rules/procedure.rs)分開處理。年租計算假設已另行確認適用第 121 條，以整港元輸入，以港仙傳回，不自動推斷第 122 條的特殊情形。
+- [其他前提](src/rules/scope.rs)由使用者給出事實，程式不負責解釋「牴觸」「需要」等概念。
 
-## 核对官网文字
+## 核對政府網站文字
 
-图谱和研读本的繁体用词参照香港特别行政区政府的[繁体版本](https://www.basiclaw.gov.hk/tc/basiclaw/basiclaw.html)，包括[第四章](https://www.basiclaw.gov.hk/tc/basiclaw/chapter4.html)、[附件一](https://www.basiclaw.gov.hk/tc/basiclaw/annex1.html)和[附件二](https://www.basiclaw.gov.hk/tc/basiclaw/annex2.html)。用 `?lang=tc` 或 `?lang=sc` 可指定分享链接的显示语言。点击「政府網站原文」或注释链接时会打开对应语言的政府网页。两页共用[用词及字形对照表](web/zh-HK.json)，适用范围限本项目的转述和界面。
+源碼頁和研讀本的繁體用詞參照香港特別行政區政府的[繁體版本](https://www.basiclaw.gov.hk/tc/basiclaw/basiclaw.html)，包括[第四章](https://www.basiclaw.gov.hk/tc/basiclaw/chapter4.html)、[附件一](https://www.basiclaw.gov.hk/tc/basiclaw/annex1.html)和[附件二](https://www.basiclaw.gov.hk/tc/basiclaw/annex2.html)。用 `?lang=tc` 或 `?lang=sc` 可指定分享連結的顯示語言。點選「政府網站原文」或註釋連結時會開啟對應語言的政府網頁。兩頁共用[用詞及字形對照表](web/zh-HK.json)，適用範圍限本專案的轉述和介面。
 
-参考[香港特别行政区政府基本法网站](https://www.basiclaw.gov.hk/sc/basiclaw/basiclaw.html)的[序言](https://www.basiclaw.gov.hk/sc/basiclaw/preamble.html)及正文[第一章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter1.html)、[第二章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter2.html)、[第三章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter3.html)、[第四章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter4.html)、[第五章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter5.html)、[第六章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter6.html)、[第七章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter7.html)、[第八章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter8.html)、[第九章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter9.html)。本次对照日期为 2026 年 12 月 22 日（香港时间）。
+命令列工具核對[香港特別行政區政府基本法網站簡體版](https://www.basiclaw.gov.hk/sc/basiclaw/basiclaw.html)的[序言](https://www.basiclaw.gov.hk/sc/basiclaw/preamble.html)及正文[第一章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter1.html)、[第二章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter2.html)、[第三章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter3.html)、[第四章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter4.html)、[第五章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter5.html)、[第六章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter6.html)、[第七章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter7.html)、[第八章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter8.html)、[第九章](https://www.basiclaw.gov.hk/sc/basiclaw/chapter9.html)。本次對照日期為 2026 年 12 月 22 日（香港時間）。
 
-[附件一](https://www.basiclaw.gov.hk/sc/basiclaw/annex1.html)与[附件二](https://www.basiclaw.gov.hk/sc/basiclaw/annex2.html)按 2021 年修订、3 月 31 日起施行的版本分项转述。[附件三](https://www.basiclaw.gov.hk/sc/basiclaw/annex3.html)区分原列项目、增减决定和[另列的在港实施清单](https://www.basiclaw.gov.hk/sc/basiclaw/national-laws.html)。不据历史决定自行推算某一日期的生效清单。
+[附件一](https://www.basiclaw.gov.hk/sc/basiclaw/annex1.html)與[附件二](https://www.basiclaw.gov.hk/sc/basiclaw/annex2.html)按 2021 年修訂、3 月 31 日起施行的版本分項轉述。[附件三](https://www.basiclaw.gov.hk/sc/basiclaw/annex3.html)區分原列項目、增減決定和[另列的在港實施清單](https://www.basiclaw.gov.hk/sc/basiclaw/national-laws.html)。不據歷史決定自行推算某一日期的生效清單。
 
 ```sh
-cargo run -- sync             # 显式联网，用 curl 缓存官网简体页面
-cargo run -- 核对             # 离线核对各章条号与附件分项数量
-cargo run -- 原文 24          # 查看缓存中的官网文字及注释文件链接
-cargo run -- 搜原文 司法 补救  # 仅在缓存的官网正文中检索
+cargo run -- sync             # 以 curl 下載並快取政府網站的簡體頁面
+cargo run -- 核对             # 離線核對各章條號與附件分項數量
+cargo run -- 原文 24          # 查看快取中的政府網站文字及註釋檔案連結
+cargo run -- 搜原文 司法 补救  # 只在快取的政府網站正文中搜尋
 ```
 
-官网缓存位于当前目录的 `.official/sc/`，独立于源码包和离线网页。缓存已有时无需联网。`sync` 按页下载并校验，更新缓存不会自动修改 Rust 模型。`原文` 整理了换行、空白和列表标号，官网注释文件另列链接。结构校验无法证明转述、程序或页面具有法律效力。
+政府網站快取位於當前目錄的 `.official/sc/`，獨立於原始碼套件和離線網頁。快取已有時無須連線。`sync` 按頁下載並驗證，更新快取不會自動修改 Rust 模型。`原文` 整理了換行、空白和列表標號，政府網站註釋檔案另列連結。結構驗證無法證明轉述、程式或頁面具有法律效力。
 
-## 构建和验证
+## 建置和驗證
 
 ```sh
 cargo fmt --all -- --check
@@ -154,18 +152,18 @@ cargo test --doc --offline
 cargo build --release --offline
 ```
 
-### 生成离线网页
+### 生成離線網頁
 
-[打包器](examples/reader.rs)把 Rust 编译出的 WebAssembly、源码片段、样式与许可文本嵌入 HTML。首次准备工具链需要安装 Wasm 目标，此后可以离线构建。
+[打包器](examples/reader.rs)把 Rust 編譯出的 WebAssembly、源碼片段、樣式與授權條款嵌入 HTML。首次準備工具鏈需要安裝 Wasm 目標，此後可以離線建置。
 
 ```sh
 rustup target add wasm32-unknown-unknown
 sh web/build.sh
 ```
 
-直接打开 `dist/index.html` 进入交互图谱，或打开 `dist/reader.html` 进入逐条研读本。两份网页各自独立运行，放在同一目录即可互相跳转。仅访问官网、GitHub 等外部链接时需要联网。GitHub Pages 使用 `gh-pages` 分支根目录中的构建产物。
+直接開啟 `dist/index.html` 進入 Rust 源碼頁，或開啟 `dist/reader.html` 進入逐條研讀本。兩份網頁各自獨立執行，放在同一目錄即可互相跳轉。僅連往政府網站、GitHub 等外部連結時需要聯網。GitHub Pages 使用 `gh-pages` 分支根目錄中的建置產物。
 
-下列可选的 [Node.js 对照测试](web/verify.mjs)逐条比较命令行与两份网页的定义、场景结果、法案路径及源码位置。
+下列可選的 [Node.js 對照測試](web/verify.mjs)逐條比較命令列與兩份網頁的定義、查詢結果、場景結果、法案路徑及源碼位置。
 
 ```sh
 cargo build --locked --offline
@@ -173,27 +171,27 @@ node web/verify.mjs dist/index.html
 node web/verify.mjs dist/reader.html
 ```
 
-[浏览器测试](web/browser.cjs)需要 Playwright 和对应的浏览器。运行 `node web/browser.cjs` 检查 Chromium，或 `WEBKIT=1 node web/browser.cjs` 检查 WebKit。默认测试本地离线文件，可用 `URL` 指定部署地址，用 `BROWSER_PATH` 指定浏览器可执行文件。
+[瀏覽器測試](web/browser.cjs)需要 Playwright 和對應的瀏覽器。執行 `node web/browser.cjs` 檢查 Chromium，或 `WEBKIT=1 node web/browser.cjs` 檢查 WebKit。預設測試本地離線檔案，可用 `URL` 指定部署地址，用 `BROWSER_PATH` 指定瀏覽器可執行檔案。
 
-### 中文字体与图标
+### 中文字型與圖示
 
-为让 iPhone Safari 和离线阅读器稳定显示宋体，两份 HTML 都内嵌了 [Noto Serif HK](https://github.com/google/fonts/tree/main/ofl/notoserifhk) 和 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的 WOFF2 字符子集。修改条文或界面后，可用 [subset.py](web/fonts/subset.py) 检查字形覆盖。普通构建直接使用已提交的字体文件。
+為讓 iPhone Safari 和離線閱讀器穩定顯示宋體，兩份 HTML 都內嵌了 [Noto Serif HK](https://github.com/google/fonts/tree/main/ofl/notoserifhk) 和 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 的 WOFF2 字元子集。修改條文或介面後，可用 [subset.py](web/fonts/subset.py) 檢查字形覆蓋。普通建置直接使用已提交的字型檔案。
 
 ```sh
 python3 -m venv /tmp/hk-law-fonts
 /tmp/hk-law-fonts/bin/python -m pip install 'fonttools[woff]==4.60.2'
 /tmp/hk-law-fonts/bin/python web/fonts/subset.py --check
-# 新增字形时，下载并校验固定版本的上游字体，重新生成子集
+# 新增字形時，下載並核對固定版本的上游字型，重新產生子集
 /tmp/hk-law-fonts/bin/python web/fonts/subset.py
 sh web/build.sh
 ```
 
-[项目图标](web/court.svg)以[香港终审法院大楼](https://www.hkcfa.hk/tc/visiting/cfa_building/index.html)的穹顶、山墙和拱门为原型绘制。图标不含特区区徽。有关政府标识的使用限制，请参阅[香港特区政府礼宾处说明](https://www.protocol.gov.hk/tc/proh/proh.html)。
+[專案圖示](web/court.svg)以[香港終審法院大樓](https://www.hkcfa.hk/tc/visiting/cfa_building/index.html)的穹頂、山牆和拱門為原型繪製。圖示不含特區區徽。有關政府標識的使用限制，請參閱[香港特區政府禮賓處說明](https://www.protocol.gov.hk/tc/proh/proh.html)。
 
-## 许可
+## 授權
 
-本项目的原创代码、图形和编辑内容采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。[上游协议](https://github.com/the-shop/mitnc)的自定义 SPDX 标识为 `LicenseRef-MITNC-1.0`，Cargo 通过 `license-file` 指向完整协议。
+本專案的原創程式碼、圖形和編輯內容採用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE)。[上游協議](https://github.com/the-shop/mitnc)的自定義 SPDX 標識為 `LicenseRef-MITNC-1.0`，Cargo 通過 `license-file` 指向完整協議。
 
-该许可排除 Anthropic 及协议所列的其他主体，属于源码可用许可。其使用限制不符合[开放源代码定义第 5 条](https://opensource.org/osd)。复制、修改或分发前请阅读完整条款。
+該許可排除 Anthropic 及協議所列的其他主體，屬於源碼可用許可。其使用限制不符合[開放源碼定義第 5 條](https://opensource.org/osd)。複製、修改或分發前請閱讀完整條款。
 
-两份字体子集分别遵循 SIL Open Font License 1.1，详见 [HK 字体许可](web/fonts/OFL-HK.txt)和 [SC 字体许可](web/fonts/OFL-SC.txt)。离线网页的说明窗口也包含完整许可。官方法律文本、[政府网站内容](https://www.basiclaw.gov.hk/tc/notices/index.html)及其他第三方材料各自的权利和适用条款保持不变。
+兩份字型子集分別遵循 SIL Open Font License 1.1，詳見 [HK 字型授權](web/fonts/OFL-HK.txt)和 [SC 字型授權](web/fonts/OFL-SC.txt)。離線網頁的說明視窗也包含完整許可。官方法律文本、[政府網站內容](https://www.basiclaw.gov.hk/tc/notices/index.html)及其他第三方材料各自的權利和適用條款保持不變。

@@ -61,7 +61,7 @@ function codePage(id){
   const p=objectAt(id);
   const s=Object.hasOwn(byName,id)?byName[id]:null;
   const options=[['flow','法案回放'],[p?.id??s?.sources[0]??75,'条文定义'],[s?.id??(p&&preferred(p)?.id)??'government','演算函数']];
-  const top=`<div class="code-menu"><div class="segments">${options.map(([target,label])=>`<a href="#code/${target}"${selected(String(target),id)}>${label}</a>`).join('')}</div>
+  const top=`<div class="code-menu"><div class="code-links"><a class="text-action" href="${s?'#rust/Scenario/'+s.id:apiLink(p?'Provision':'Bill',p?.id??49)}">${icon('chevron','back')}Rust</a><div class="segments">${options.map(([target,label])=>`<a href="#code/${target}"${selected(String(target),id)}>${label}</a>`).join('')}</div></div>
     ${p?articleSelect(p,'code'):s?scenarioSelect(s,'code'):'<span>第 49、50、52、70、76 条</span>'}</div>`;
   const file=p?p.file:sourceRefs[s?.id??'apply'][0];
   const line=p?p.line:sourceRefs[s?.id??'apply'][1];

@@ -31,14 +31,26 @@ function preferred(p) {
   const options = allFor(p);
   return options.find(s=>s.sources[0]===p.id) || options[0];
 }
-function highlighted(text) {
-  const parts = text.split(/("(?:[^"\\]|\\.)*"|\/\/.*$|\b(?:pub|const|fn|let|mut|if|else|for|return|match|use|true|false|in|as|self)\b|\b(?:u32|u64|usize|bool|Self)\b|条文!|\b\d+\b|=>|->)/gm);
-  return parts.map((token,i)=>{
-    if(!(i%2)) return escapeHTML(token);
-    const kind = token.startsWith('"')?'str':token.startsWith('//')?'comment':
-      /^\d/.test(token)?'num':token==='条文!'?'macro':'kw';
-    return `<span class="hl-${kind}">${escapeHTML(token)}</span>`;
-  }).join('');
+// 同一套 Rust 着色用于文档、函数对照和研读本。只给已收录的类型加链接。
+const rustKeywords = new Set('as break const continue crate else enum false fn for if impl in let loop match mod move mut pub ref return self static struct super trait true type use where while macro_rules'.split(' '));
+function highlighted(text, linkType) {
+  const tokens=/(\/\/.*|"(?:[^"\\]|\\.)*"|'[a-z_]+|\b\d[\d_]*\b|\$[a-z_]+|[A-Za-z_\u3400-\u9fff][A-Za-z0-9_\u3400-\u9fff]*!?|=>|->)/gu;
+  let end=0, out='';
+  for(const match of text.matchAll(tokens)){
+    const word=match[0], value=escapeHTML(word);
+    out+=escapeHTML(text.slice(end,match.index));
+    end=match.index+word.length;
+    const kind=word.startsWith('//')?'comment':word.startsWith('"')?'str':
+      word.endsWith('!')?'macro':/^\d/.test(word)?'num':
+      word.startsWith("'")||word.startsWith('$')?'life':
+      rustKeywords.has(word)||word==='=>'||word==='->'?'kw':
+      /^(?:[A-Z]|u(?:8|16|32|64|size)$|bool$|str$)/.test(word)?'type':
+      text[end]==='('?'call':'';
+    const link=linkType?.(word);
+    out+=link?`<a class="hl-${kind}" href="${escapeHTML(link)}">${value}</a>`:
+      kind?`<span class="hl-${kind}">${value}</span>`:value;
+  }
+  return out+escapeHTML(text.slice(end));
 }
 function stepper(i, field, value, label=field.label) {
   return `<span class="stepper"><button data-change="-1" aria-label="减少${label}">−</button><input id="field${i}" type="number" inputmode="numeric" min="0" max="${field.max}" step="1" aria-label="${label}" value="${escapeHTML(value)}"><button data-change="1" aria-label="增加${label}">+</button></span>`;
@@ -138,20 +150,25 @@ function announce(message) {
   $('toast').hidden=false;
   toastTimer=setTimeout(()=>$('toast').hidden=true, 2600);
 }
-async function copyCode() {
+async function copyCode(text=activeCode) {
   try {
-    await navigator.clipboard.writeText(activeCode);
+    await navigator.clipboard.writeText(text);
     announce("已复制 Rust 代码");
   } catch {
-    const range=document.createRange();
-    range.selectNodeContents($('rust-code'));
-    const selection=window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    if(document.execCommand('copy')) {
-      selection.removeAllRanges();
-      announce("已复制 Rust 代码");
-    } else announce("已选中代码，可按系统复制快捷键");
+    // 只复制源文本，跳过逐行注释和旁边的查询计数。
+    const area=document.createElement('textarea');
+    area.readOnly=true;
+    area.value=text;
+    area.style.cssText='position:fixed;top:0;left:-9999px';
+    const focused=document.activeElement;
+    document.body.append(area);
+    area.select();
+    let copied=false;
+    try{copied=document.execCommand('copy');}catch{}
+    area.remove();
+    focused?.focus({preventScroll:true});
+    if(copied)announce("已复制 Rust 代码");
+    else window.prompt(localText('请复制以下 Rust 代码'),text);
   }
 }
 

@@ -1,6 +1,6 @@
 [package]
 name = "hk-basic-law"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "用 Rust 表达香港基本法的结构、权利义务及可计算的条件"

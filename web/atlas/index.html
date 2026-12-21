@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
-<title>香港基本法 · 條文圖譜</title>
-<meta name="description" data-sc="沿主体和条文读香港基本法，在 Rust 与 WebAssembly 中推演立法会表决、法案重议和选举提名等 32 个场景。独立学习项目。" content="沿主體和條文讀香港基本法，在 Rust 與 WebAssembly 中推演立法會表決、法案重議和選舉提名等 32 個場景。獨立學習項目。">
-<meta property="og:title" data-sc="香港基本法 · 条文图谱" content="香港基本法 · 條文圖譜">
-<meta property="og:description" data-sc="用 Rust 表达九章 160 条与三个附件，沿条文追踪程序，试算一场表决。" content="用 Rust 表達九章 160 條與三個附件，沿條文追蹤程序，試算一場表決。">
+<title>ClauseQuery · 香港基本法 Rust 源碼</title>
+<meta name="description" data-sc="从 Rust 的 trait、结构体与枚举研读香港基本法。逐条对照源码，在本机查询规范和试算 32 个场景。" content="從 Rust 的 trait、結構體與枚舉研讀香港基本法。逐條對照源碼，在本機查詢規範和試算 32 個場景。">
+<meta property="og:title" data-sc="香港基本法 · Rust 源码" content="香港基本法 · Rust 源碼">
+<meta property="og:description" data-sc="用 Rust 表达九章 160 条与三个附件。从 ClauseQuery 的定义查阅第二十七条。" content="用 Rust 表達九章 160 條與三個附件。從 ClauseQuery 的定義查閱第二十七條。">
 <meta property="og:type" content="website">
 <script>try{let t=localStorage.getItem('hk-basic-law-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch{}</script>
 <link rel="icon" href="data:image/svg+xml;base64,/*COURT*/">
@@ -19,7 +19,7 @@
 <a id="skip" href="#main">跳至正文</a>
 <header class="mast">
   <div class="wrap top">
-    <a class="wordmark" href="#people" aria-label="香港基本法图谱首页"><svg aria-hidden="true"><image width="100%" height="100%" href="data:image/svg+xml;base64,/*COURT*/"/></svg><span>香港基本法</span></a>
+    <a class="wordmark" href="#rust/ClauseQuery" aria-label="香港基本法 Rust 源码首页"><svg aria-hidden="true"><image width="100%" height="100%" href="data:image/svg+xml;base64,/*COURT*/"/></svg><span>香港基本法</span></a>
     <nav id="sections" aria-label="主导航"></nav>
     <div class="tools">
       <!--LANGUAGE-->
@@ -49,7 +49,7 @@
 </dialog>
 <dialog id="finder" aria-label="全局搜索">
   <form class="find-bar" id="find-form"><svg class="ic"><use href="#search"/></svg>
-    <input id="query" autocomplete="off" type="search" placeholder="条号、关键词、主体或演算" aria-label="搜索关键词">
+    <input id="query" autocomplete="off" type="search" placeholder="Rust 类型、条号、关键词、主体或演算" aria-label="搜索关键词">
     <button type="button" data-close class="icon-button" aria-label="关闭搜索"><svg class="ic"><use href="#close"/></svg></button>
   </form>
   <div id="matches"></div>
@@ -63,7 +63,7 @@
   <div class="modal-head"><h2 id="about-title">说明与出处</h2><button class="icon-button" data-close aria-label="关闭说明"><svg class="ic"><use href="#close"/></svg></button></div>
   <p>本项目用 Rust 表达《中华人民共和国香港特别行政区基本法》的序言、九章 160 条正文及三个附件。条题、转述、主体分类和关联均由项目整理，点开条文可查阅政制及内地事务局提供的原文。</p>
   <p>附件一、二采用 2021 年修订内容。附件三的原列项目、后续增减决定和在港实施清单需分别查阅。演算只检验列明的输入与条件，不构成法律意见。</p>
-  <p>点击条号、主体或关联条目可在侧栏继续阅读，按 Esc 收起。按 / 搜索。繁简体均可检索。切换显示语言时，Rust 源码保留原文，方便复制。演算由本地 WebAssembly 执行，输入留在当前页面中。交互参考 <a href="https://book-into-code.github.io/xiyouji/" target="_blank" rel="noopener noreferrer">西游演算</a>。</p>
+  <p>选择 Rust 类型可查定义，点方法右边的数字可查结果。点击条号、主体或关联条目可在侧栏继续阅读，按 Esc 收起。按 / 搜索。繁简体均可检索。切换显示语言时，Rust 源码保留原文，方便复制。演算由本地 WebAssembly 执行，输入留在当前页面中。交互参考 <a href="https://book-into-code.github.io/xiyouji/" target="_blank" rel="noopener noreferrer">西游演算</a>。</p>
   <p class="links"><a href="https://www.basiclaw.gov.hk/sc/basiclaw/basiclaw.html" target="_blank" rel="noopener noreferrer">政府基本法网站 ↗</a><a href="/*REPOSITORY*/" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="/*REPOSITORY*//releases/latest" target="_blank" rel="noopener noreferrer">离线下载 ↗</a></p>
   <!--LICENSE-->
 </dialog>

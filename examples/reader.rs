@@ -76,6 +76,52 @@ struct Snippet {
     code: String,
 }
 
+// 目录和实现示例均从仓库中截取，起始行与 GitHub 源文件相同。
+const BOOK: Module = module!("src/book/mod.rs");
+const QUERY: Module = module!("src/book/query.rs");
+const BILL: Module = module!("src/rules/bill.rs");
+const ITEMS: &[(&str, Module, &str)] = &[
+    ("ClauseQuery", QUERY, "pub trait ClauseQuery {"),
+    ("ForProvision", QUERY, "impl ClauseQuery for Provision {"),
+    ("ForChapter", QUERY, "impl ClauseQuery for Chapter {"),
+    ("Provision", BOOK, "pub struct Provision {"),
+    ("Clause", BOOK, "pub struct Clause {"),
+    ("Chapter", BOOK, "pub struct Chapter {"),
+    ("Id", BOOK, "pub enum Id {"),
+    ("Actor", BOOK, "Actor {"),
+    ("Kind", BOOK, "Kind {"),
+    ("article", BOOK, "pub fn article("),
+    ("provision_macro", BOOK, "macro_rules! 条文 {"),
+    ("Bill", BILL, "pub struct Bill {"),
+    ("Stage", BILL, "pub enum Stage {"),
+    ("Event", BILL, "pub enum Event {"),
+    (
+        "Scenario",
+        module!("src/rules/scenarios.rs"),
+        "pub struct Scenario {",
+    ),
+    ("Report", module!("src/rules/mod.rs"), "pub struct Report {"),
+    ("Check", module!("src/rules/mod.rs"), "pub struct Check {"),
+];
+
+fn item_code(module: Module, tag: &str) -> Snippet {
+    let lines: Vec<_> = module.1.lines().collect();
+    let mut start = lines
+        .iter()
+        .position(|l| l.trim_start().starts_with(tag))
+        .unwrap_or_else(|| panic!("找不到 {tag}"));
+    if matches!(tag, "Actor {" | "Kind {") {
+        start = lines[..start]
+            .iter()
+            .rposition(|l| *l == "vocabulary! {")
+            .expect("词表宏起点");
+    }
+    while start > 0 && lines[start - 1].starts_with("#[") {
+        start -= 1;
+    }
+    block(module, start)
+}
+
 fn function_code(id: &str) -> Snippet {
     let ((file, src), tag) = source_for(id);
     let signature = format!("fn {tag}(");
@@ -83,6 +129,11 @@ fn function_code(id: &str) -> Snippet {
         .lines()
         .position(|l| l.contains(&signature))
         .expect("找不到函数");
+    block((file, src), offset)
+}
+
+// 本项目的多行声明均以同一缩进处独立的右花括号结尾。
+fn block((file, src): Module, offset: usize) -> Snippet {
     let mut lines = src.lines().skip(offset);
     let first = lines.next().expect("找不到可展示的函数");
     let indent = first.len() - first.trim_start().len();
@@ -98,7 +149,7 @@ fn function_code(id: &str) -> Snippet {
             };
         }
     }
-    panic!("未找到 {tag} 函数结尾");
+    panic!("{file} 第 {} 行的定义没有结尾", offset + 1);
 }
 
 const LICENSE: &str = include_str!("../LICENSE");
@@ -118,6 +169,13 @@ fn assemble(template: &str, styles: &str, script: &str, wasm: &[u8]) -> String {
         let src = function_code(id);
         functions.push(format!("{}: '{}'", id, base64(src.code.as_bytes())));
         refs.push(format!("{}:['{}',{}]", id, src.file, src.line));
+    }
+    if script.contains("/*ITEMS*/") {
+        for &(name, module, tag) in ITEMS {
+            let src = item_code(module, tag);
+            functions.push(format!("{name}: '{}'", base64(src.code.as_bytes())));
+            refs.push(format!("{name}:['{}',{}]", src.file, src.line));
+        }
     }
     let notices = [
         notice("许可协议 · MITNC-1.0", LICENSE),
@@ -146,12 +204,15 @@ fn assemble(template: &str, styles: &str, script: &str, wasm: &[u8]) -> String {
         .replace("<!--LANGUAGE-->", include_str!("../web/language.html"))
         .replace("/*COURT*/", &base64(include_bytes!("../web/court.svg")))
         .replace("/*STYLES*/", styles)
+        .replace("/*RUST_CSS*/", include_str!("../web/atlas/rust.css"))
         .replace("/*CONTROLS*/", include_str!("../web/controls.css"))
         .replace("/*APP*/", script)
         .replace("/*REPOSITORY*/", env!("CARGO_PKG_REPOSITORY"))
         .replace("/*SHARED*/", include_str!("../web/shared.js"))
         .replace("/*LANGUAGE*/", include_str!("../web/language.js"))
         .replace("/*DICTIONARY*/", include_str!("../web/zh-HK.json"))
+        .replace("/*ITEMS*/", include_str!("../web/atlas/rust.js"))
+        .replace("/*VERSION*/", env!("CARGO_PKG_VERSION"))
         .replace("/*FUNCTIONS*/", &functions.join(",\n"))
         .replace("/*LOCATIONS*/", &refs.join(",\n"))
         .replace("/*WASM*/", &base64(wasm))
@@ -190,6 +251,7 @@ fn main() -> io::Result<()> {
             "\n",
             include_str!("../web/atlas/lab.js"),
             "\n",
+            "/*ITEMS*/\n",
             include_str!("../web/atlas/router.js")
         ),
         &wasm,
@@ -199,8 +261,28 @@ fn main() -> io::Result<()> {
     fs::write("dist/reader.html", reader)?;
     fs::write("dist/LICENSE.txt", LICENSE)?;
     fs::write("dist/.nojekyll", "")?;
-    println!("已生成 dist/index.html（交互图谱）与 dist/reader.html（研读本）");
+    println!("已生成 dist/index.html（Rust 源码与图谱）与 dist/reader.html（研读本）");
     Ok(())
+}
+
+#[test]
+fn api_items_are_verbatim_and_link_to_the_right_lines() {
+    for &(name, module, tag) in ITEMS {
+        let src = item_code(module, tag);
+        let code = &src.code;
+        assert!(code.contains(tag), "{name}");
+        assert_eq!(
+            code.matches('{').count(),
+            code.matches('}').count(),
+            "{name}"
+        );
+        let original = module
+            .1
+            .lines()
+            .skip(src.line - 1)
+            .take(code.lines().count());
+        assert!(code.lines().eq(original), "{name}");
+    }
 }
 
 #[test]

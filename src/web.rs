@@ -1,7 +1,7 @@
 //! 交互图谱和研读本共用的 WebAssembly 接口。导出的整数把长度放在高 32 位、地址放在低 32 位。
 //! JS 在下一次调用前立刻把 UTF-8 复制出来。页面不会向 Rust 传递指针。
 use crate::{
-    Id, all,
+    Actor, Clause, ClauseQuery, Id, all,
     book::{CHAPTERS, chinese},
     reference::{NATIONAL_LAWS, instrument_ids, instrument_url},
     rules::{Evaluation, scenarios::SCENARIOS},
@@ -54,6 +54,7 @@ fn key(id: Id) -> u8 {
 #[unsafe(no_mangle)]
 pub extern "C" fn catalogue() -> u64 {
     use crate::rules::{COMMITTEE_SEATS, DIRECT_SEATS, FUNCTIONAL_SEATS};
+    let actors = array(Actor::ALL.iter().map(|actor| quote(actor.label())));
     let chapters = array(CHAPTERS.iter().map(|ch| quote(ch.title)));
     let entries = array(all().map(|p| {
         let id = key(p.id);
@@ -62,7 +63,7 @@ pub extern "C" fn catalogue() -> u64 {
             Id::Article(n) => format!("第{}条", chinese(n)),
             _ => p.id.to_string(),
         };
-        let clauses = array(p.clauses.iter().map(|c|
+        let clauses = array(p.clauses().map(|c|
             format!("[{},{},{}]", quote(c.actor.label()), quote(c.kind.label()), quote(c.text))));
         let related = array(p.related().map(|x| key(x.id).to_string()));
         let links = array(p.links.iter().map(|&id| key(id).to_string()));
@@ -91,10 +92,47 @@ pub extern "C" fn catalogue() -> u64 {
         )
     }));
     publish(format!(
-        r#"{{"chapters":{chapters},"entries":{entries},"scenarios":{scenarios},"seats":[{COMMITTEE_SEATS},{FUNCTIONAL_SEATS},{DIRECT_SEATS}],"national":{},"notice":{}}}"#,
+        r#"{{"actors":{actors},"chapters":{chapters},"entries":{entries},"scenarios":{scenarios},"seats":[{COMMITTEE_SEATS},{FUNCTIONAL_SEATS},{DIRECT_SEATS}],"national":{},"notice":{}}}"#,
         quote(NATIONAL_LAWS),
         quote(crate::NOTICE)
     ))
+}
+
+// 返回条文次序中的索引，网页可据此定位相应段落，不在 JS 重写筛选条件。
+fn query_rows(scope: &impl ClauseQuery, actor: Actor) -> String {
+    // 两个筛选均保持原序。逐项推进游标，避免为每个匹配从头查找。
+    fn indices<'a>(
+        scope: &'a impl ClauseQuery,
+        matches: impl Iterator<Item = &'a Clause>,
+    ) -> String {
+        let mut rows = scope.clauses().enumerate();
+        array(matches.map(|clause| {
+            let (index, _) = rows
+                .find(|&(_, row)| std::ptr::eq(row, clause))
+                .expect("查询来自同一规范序列");
+            index.to_string()
+        }))
+    }
+
+    let by_actor = indices(scope, scope.for_actor(actor));
+    let rights = indices(scope, scope.rights_of(actor));
+    format!(
+        r#"{{"clauses":{},"for_actor":{by_actor},"rights_of":{rights}}}"#,
+        scope.clauses().count()
+    )
+}
+
+// SAFETY: 按目录序号、主体序号和范围选择查询，结果与 catalogue 采用同一缓冲区。
+#[unsafe(no_mangle)]
+pub extern "C" fn query_clauses(entry: u32, actor: u32, chapter: u32) -> u64 {
+    let (Some(p), Some(&who)) = (all().nth(entry as usize), Actor::ALL.get(actor as usize)) else {
+        return publish("null".into());
+    };
+    publish(match (chapter, p.chapter()) {
+        (0, _) => query_rows(p, who),
+        (1, Some(ch)) => query_rows(ch, who),
+        _ => "null".into(),
+    })
 }
 
 fn report(result: Evaluation) -> String {

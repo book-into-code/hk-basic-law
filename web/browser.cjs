@@ -16,7 +16,7 @@ async function exercise(page) {
     el.dispatchEvent(new Event('input',{bubbles:true}));
     el.dispatchEvent(new Event('change',{bubbles:true}));
   },value);
-  const section=n=>click('#sections a:nth-child('+n+')');
+  const section=name=>click('#sections [data-tab="'+name+'"]');
   const key=k=>page.keyboard.press(k);
   const count=async(s,n)=>assert.equal(await page.locator(s).count(),n,s);
   const overflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,page.url());
@@ -33,6 +33,74 @@ async function exercise(page) {
   };
   await page.goto(start);
   await count('html[lang="zh-Hant-HK"]',1);
+  await text('.api-title h1','Trait ClauseQuery');
+  await text('.api-lines','pub trait ClauseQuery');
+  await count('.chamber-plot',0);
+  await checkFont('HK','.api-intro');
+  await text('#doc-number','第二十七條');
+  await count('.query-row',3);
+  await text('#doc-run','rights_of(Actor::香港居民)');
+  await text('#doc-run','items.count(), 3');
+  await count('.api-lines a[href="#rust/Actor"]',2);
+  await count('.impl-section',2);
+  await count('[data-method]',3);
+  await overflow();
+  await click('[data-delta="1"]');
+  await text('#doc-number','第二十八條');
+  await text('#doc-run','items.count(), 0');
+  await text('[data-method=for_actor]','1 項');
+  await click('[data-method=for_actor]');
+  await count('.query-row',1);
+  await one('#doc-actor').selectOption('任何人');
+  await count('.query-row',2);
+  await text('#doc-run','law.for_actor(Actor::任何人)');
+  await click('[data-scope=chapter]');
+  await text('#doc-run','chapter.for_actor');
+  const chapterResults=await page.locator('.query-row').count();
+  assert(chapterResults>2);
+  await script('sc');
+  await text('#doc-number','第二十八条');
+  await count('.query-row',chapterResults);
+  assert.equal(await one('#doc-actor').inputValue(),'任何人');
+  await script('tc');
+  await click('[data-scope=entry]');
+  await click('.query-row');
+  await text('#sheet-heading','第二十八條');
+  await text('.targeted','禁止');
+  await key('Escape');
+  await toggle('#doc-range',0);
+  await text('#doc-run','Id::Preamble');
+  await count('[data-scope=chapter]:disabled',1);
+  await toggle('#doc-range',163);
+  await text('#doc-run','Id::Annex(3)');
+  assert.equal(new URL(page.url()).hash,'#rust/ClauseQuery/163');
+  await count('[data-delta="1"]:disabled',1);
+  await one('#doc-article').selectOption('27');
+  await one('#doc-actor').selectOption('香港居民');
+  await click('[data-method=rights_of]');
+  await click('.api-lines a[href="#rust/Actor"]');
+  await text('.api-title h1','Enum Actor');
+  await count('#doc-example .person',50);
+  const menu=one('#doc-item');
+  const items=await menu.locator('option').evaluateAll(opts=>opts.map(o=>o.value));
+  assert(items.length>=15);
+  for(const item of items.filter(i=>i!=='flow')){
+    if(await menu.isVisible())await menu.selectOption(item);
+    else await click('.api-nav [data-api="'+item+'"]');
+    assert.equal(await menu.inputValue(),item);
+    await count('.api-lines',item==='ClauseQuery'?3:1);
+    await overflow();
+  }
+  if(await menu.isVisible())await menu.selectOption('flow');
+  else await click('.api-nav a[href="#code/flow"]');
+  await count('#steps button',7);
+  await click('#find-open');
+  await one('#query').fill('rights_of');
+  await key('Enter');
+  await text('.api-title h1','Trait ClauseQuery');
+  await click('.wordmark');
+  await text('#doc-number','第二十七條');
+  await section('people');
   await text('.identity h1','立法會');
   await text('.tally','項規範');
   await checkFont('HK','.identity h1');
@@ -124,7 +192,7 @@ async function exercise(page) {
   await count('html[data-theme="dark"]',1);
   await click('#theme');
   await count('html[data-theme="light"]',1);
-  await section(3);
+  await section('links');
   await text('.center-node h2','法案发回与重议');
   await count('[data-node]',9);
   await click('[data-node="50"] a');
@@ -139,7 +207,7 @@ async function exercise(page) {
   await click('.center-node>button');
   await text('#sheet-heading','第二十七条');
   await key('Escape');await overflow();
-  await section(4);
+  await section('score');
   await click('[data-score-mode="who"]');
   await click('#more');await click('#more');
   await toggle('#ruler',27);
@@ -152,7 +220,7 @@ async function exercise(page) {
   await toggle('#ruler',160);
   await text('#inspection h2','第160条');
   await overflow();
-  await section(5);
+  await section('lab');
   await text('#result','达到普通表决门槛');
   await count('.seat.s0',50);
   await click('.vote-modes [data-rule=member]');
@@ -169,10 +237,19 @@ async function exercise(page) {
   await click('#reset-fields');await count('.seat.s0',50);
   await click('.output a[href="#code/government"]');
   await text('#rust-code','pub fn ordinary_vote');
+  await click('.code-links>a[href="#rust/Scenario/government"]');
+  await text('#doc-example pre','scenario("government")');
+  await one('[data-select=rust]').selectOption('member');
+  await text('.api-title h1','Struct Scenario');
+  await text('#doc-example pre','scenario("member")');
+  assert.equal(new URL(page.url()).hash,'#rust/Scenario/member');
+  await click('#doc-example a[href="#code/member"]');
   await click('.segments a[href="#code/75"]');
   await text('#rust-code','条文!(75');
   await toggle('#code-ruler',27);
   await text('#rust-code','条文!(27');
+  await count('.code-links>a[href="#rust/Provision"]',1);
+  await count('#sections a[href="#rust/ClauseQuery"]',1);
   await click('.segments a[href="#code/flow"]');
   await count('#steps button',7);
   await toggle('#walk',6);
@@ -189,7 +266,7 @@ async function exercise(page) {
   await click('#reset-replay');
   await text('#step-now','Passed');
   await overflow();
-  await section(2);
+  await section('article');
   await click('#reader');
   await text('#article h1','第二十七条');
   await checkFont('SC','.clause p');
@@ -201,6 +278,10 @@ async function exercise(page) {
   await count('#article .section-label a[href*="/tc/"]',1);
   await count('#article a[hreflang="zh-Hans"][href*="/sc/"]',1);
   await text('#rust-code','条文!(27');
+  await text('#code-location','src/book/rights.rs:');
+  await count('.code-box + .section-label',1);
+  await click('#toggle-code');await count('#code-content[hidden]',1);
+  await click('#toggle-code');await count('#code-content[hidden]',0);
   const narrow=await one('#menu-open').isVisible();
   if(narrow){
     await click('#menu-open');
@@ -224,6 +305,12 @@ async function exercise(page) {
   await text('#about .license','LicenseRef-MITNC-1.0');
   await count('#about .license',3);
   await key('Escape');
+  await script('tc');
+  await page.goto(new URL('reader.html',start).href);
+  await text('#article h1','第二十七條');
+  await click('#code-location a[href^="index.html"]');
+  await text('.api-title h1','Trait ClauseQuery');
+  await text('#doc-number','第二十七條');
   assert.deepEqual(errors,[]);
 }
 
@@ -236,6 +323,16 @@ async function run(){
       page.setDefaultTimeout(6000);
       page.on('pageerror',e=>errors.push(e.message));
       await exercise(page);
+      for(const w of width>1000?[1191,1280]:[320,414,570,740]){
+        await page.setViewportSize({width:w,height:880});
+        for(const path of ['#rust/ClauseQuery','#code/27']){
+          await page.evaluate(path=>navigate(path),path);
+          assert(await page.evaluate(()=>['.mast .top','.api-article','.code-links','.code-menu'].every(sel=>{
+            const el=document.querySelector(sel);
+            return !el||el.scrollWidth<=el.clientWidth+2;
+          })&&document.documentElement.scrollWidth<=innerWidth+1),path+' overflows at '+w+' px');
+        }
+      }
       console.log(browserType.name(),width,'px 交互检查通过');
       await page.close();
     }

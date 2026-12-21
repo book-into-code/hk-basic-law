@@ -10,7 +10,12 @@ function remember(which,value){
   const hash=path(which,value);
   try{history.replaceState(null,'',hash);}catch{}
   const active=$('sections').querySelector('[aria-current]');
-  if(active)active.href=hash;
+  if(active&&which!=='code')active.href=hash;
+  if(current){
+    const rustTab=$('sections').querySelector('[data-tab=rust]');
+    rustTab.href=apiLink('ClauseQuery',current.id);
+    if(which==='code')main.querySelector('.code-links>a').href=apiLink('Provision',current.id);
+  }
 }
 function navigate(hash,reset=true){
   if(location.hash!==hash) {
@@ -22,24 +27,28 @@ function navigate(hash,reset=true){
 function render(reset=true){
   for(const panel of document.querySelectorAll('dialog[open]'))panel.close();
   graphObserver.disconnect();scoreObserver.disconnect();
-  const [which,raw]=location.hash.slice(1).split('/');
-  view=Object.hasOwn(paths,which)?which:'people';
+  const [which,raw,number]=location.hash.slice(1).split('/');
+  view=Object.hasOwn(paths,which)?which:'rust';
   try{key=decodeURIComponent(raw||'');}catch{key='';}
   if(view==='people')key=searchText(key);
   const p=objectAt(key);
-  const valid=view==='people'?people.has(key):
+  const valid=view==='rust'?Object.hasOwn(api,key):view==='people'?people.has(key):
     view==='lab'?Object.hasOwn(byName,key):
     view==='code'?key==='flow'||p||Object.hasOwn(byName,key):
     view==='score'?p?.chapter:p;
   if(!valid) key=defaults[view];
   else if(p)key=String(p.id);
   last[view]=key;
-  current=objectAt(key);
+  current=view==='rust'?(objectAt(number)||entries[27]):objectAt(key);
   scenario=null;
-  mount($('sections'), Object.entries(paths).map(([id,title])=>
-    `<a href="${path(id,last[id])}"${selected(id,view)}>${title}</a>`).join(''));
+  const tab=view==='code'?'rust':view;
+  mount($('sections'), Object.entries(paths).filter(([id])=>id!=='code').map(([id,title])=>{
+    const target=id==='rust'?apiLink(current&&view!=='rust'?'ClauseQuery':last.rust,current?.id??docState.id):path(id,last[id]);
+    return `<a href="${target}" data-tab="${id}"${selected(id,tab)}>${id==='rust'?'<b>Rust</b><span> 源码</span>':title}</a>`;
+  }).join(''));
   main.dataset.view=view;
   switch(view){
+    case 'rust':apiPage(key,current,number);break;
     case 'people':subjectPage(key);break;
     case 'article':articlePage(current);break;
     case 'links':graph(current);break;
@@ -47,7 +56,11 @@ function render(reset=true){
     case 'lab':calculation(byName[key]);break;
     case 'code':codePage(key);break;
   }
-  const heading=current?current.label+' · '+current.title:scenario?scenario.title:view==='code'?'法案回放':key;
+  if(view==='rust'){
+    $('sections').querySelector('[data-tab=rust]').href=apiLink(key);
+    if(docState.rule)scenario=byName[docState.rule];
+  }
+  const heading=view==='rust'?apiTitle(key):current?current.label+' · '+current.title:scenario?scenario.title:view==='code'?'法案回放':key;
   pageName(heading+'｜'+paths[view]+' · 香港基本法');
   writeAttr($('reader'), 'href', 'reader.html#'+(current?.id??scenario?.sources[0]??(view==='people'?intros[key]?.[0]??people.get(key)[0].p.id:49))+(scenario?'/'+scenario.id:''));
   if(reset)window.scrollTo(0,0);
@@ -85,6 +98,7 @@ function handleClick(e){
     return;
   }
   const d=el.dataset;
+  if(apiClick(el))return;
   if('close' in d) {el.closest('dialog').close();return;}
   if(el.closest('#matches'))$('finder').close();
   if('article' in d){
@@ -144,9 +158,10 @@ function keyEvents(e){
   if(document.querySelector('dialog[open]'))return;
   if(e.key==='/'){e.preventDefault();find();return;}
   if(step){
-    if(view==='score') {e.preventDefault();chooseColumn(Math.min(160,Math.max(1,scoreId+step)));}
+    if(view==='rust'&&$('doc-range')){e.preventDefault();apiSelect(current.id+step);}
+    else if(view==='score') {e.preventDefault();chooseColumn(Math.min(160,Math.max(1,scoreId+step)));}
     else if(view==='code'&&key==='flow') {e.preventDefault();stepTo(flow.position+step);}
-    else if(current&&entries[current.id+step]){e.preventDefault();navigate(path(view,current.id+step));}
+    else if(view!=='rust'&&current&&entries[current.id+step]){e.preventDefault();navigate(path(view,current.id+step));}
   }
 }
 function bind(){
@@ -157,13 +172,21 @@ function bind(){
   document.addEventListener('keydown',keyEvents);
   main.addEventListener('change',e=>{
     const t=e.target;
-    if(t.dataset.select)navigate(path(t.dataset.select,t.value));
+    if(t.dataset.select==='rust'){
+      navigate(path('rust',key)+'/'+t.value,false);
+      main.querySelector('[data-select=rust]').focus({preventScroll:true});
+    }else if(t.dataset.select)navigate(path(t.dataset.select,t.value));
+    if(t.id==='doc-item')navigate(t.value==='flow'?'#code/flow':apiLink(t.value));
+    if(t.id==='doc-range')rememberApiUrl();
+    if(t.id==='doc-article')apiSelect(Number(t.value));
+    if(t.id==='doc-actor'){docState.actor=t.value;updateQuery();}
     if(t.id==='part-filter'){Object.assign(actorFilters.get(key),{kind:'',chapter:t.value});filterRows();}
     if(t.id==='route'){flow.position=0;drawReplay();}
   });
   main.addEventListener('input',e=>{
     const el=e.target;
-    if(el.closest('.controls'))calculate();
+    if(el.id==='doc-range')apiSelect(Number(el.value),false);
+    else if(el.closest('.controls'))calculate();
     else if(el.id==='walk')stepTo(Number(el.value));
     else if(el.id==='ruler')chooseColumn(el.value);
     else if(el.id==='votes0'||el.id==='votes1')drawReplay();
@@ -187,5 +210,5 @@ try{
   boot();indexBook();bind();theme();render();
 }catch(error){
   console.error(error);
-  mount(main, '<h1>无法载入图谱</h1><p>请使用支持 WebAssembly 的浏览器打开完整文件，或在源码目录运行 cargo run -- 75。</p>');
+  mount(main, '<h1>无法载入图谱</h1><p>请使用支持 WebAssembly 的浏览器打开完整文件，或在源码目录运行 cargo run -- rust 27。</p>');
 }

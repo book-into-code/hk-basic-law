@@ -88,6 +88,42 @@ for (const id of [...data.scenarios.map(s=>s.id),'apply']) {
 }
 console.log('许可、条文关联与 GitHub 源码位置对照通过。');
 
+// 浏览器的三个计数和每个可点开的段落都要与逐条筛选吻合。
+const query=(id,actor,chapter=0)=>read(wasm.query_clauses(id,actor,chapter));
+assert.equal(new Set(data.actors).size,50);
+assert.equal(query(164,0),null);
+assert.equal(query(27,50),null);
+assert.equal(query(0,0,1),null);
+assert.equal(query(163,0,1),null);
+assert.equal(query(27,0,2),null);
+function checkQueries(id,rows,chapter){
+  for(const [i,actor] of data.actors.entries()){
+    const hits=rows.flatMap(([who],idx)=>who===actor?[idx]:[]);
+    assert.deepEqual(query(id,i,chapter),{
+      clauses:rows.length,for_actor:hits,rights_of:hits.filter(idx=>rows[idx][1]==='权利')
+    },[id,actor,chapter].join('/'));
+  }
+}
+for(const p of data.entries)checkQueries(p.id,p.clauses,0);
+for(let number=1;number<=9;number++){
+  const entries=data.entries.filter(p=>p.chapter===number);
+  checkQueries(entries[0].id,entries.flatMap(p=>p.clauses),1);
+}
+console.log('ClauseQuery 逐条与整章查询通过，共 8,650 组输入。');
+if(html.includes('id="sections"')){
+  const names=['ClauseQuery','ForChapter','ForProvision','Provision','Chapter','Clause','Id',
+    'Actor','Kind','Bill','Stage','Event','Report','Scenario','Check','article','provision_macro'];
+  for(const name of names){
+    const encoded=html.match(new RegExp('\\b'+name+": '([A-Za-z0-9+/=]+)'"))?.[1];
+    const ref=html.match(new RegExp('\\b'+name+":\\['(src/(?:book|rules)/[a-z]+\\.rs)',(\\d+)\\]"));
+    assert(encoded && ref,name);
+    const lines=Buffer.from(encoded,'base64').toString('utf8').split('\n');
+    const start=Number(ref[2])-1;
+    assert.deepEqual(lines,fileLines(ref[1]).slice(start,start+lines.length),name);
+  }
+  console.log('Rust 文档中的 '+names.length+' 段类型、宏、函数与实现和源文件一致。');
+}
+
 const replay=(a,b,branch)=>read(wasm.replay(a,b,branch));
 const signature='SignedAndPublished';
 const refusal='ResignationRequired';

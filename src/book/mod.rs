@@ -184,11 +184,13 @@ mod economy;
 mod external;
 mod general;
 mod government;
+mod query;
 mod rights;
 mod society;
 mod supplementary;
 
 pub use annexes::{ANNEXES, PREAMBLE};
+pub use query::ClauseQuery;
 
 pub static CHAPTERS: [Chapter; 9] = [
     Chapter {

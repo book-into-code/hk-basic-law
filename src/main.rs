@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 
 use hk_basic_law::{
-    Actor, Id, Kind, NOTICE, Provision, all,
+    Actor, ClauseQuery, Id, Kind, NOTICE, Provision, all,
     book::{CHAPTERS, chinese, number},
     find,
     reference::{self, NATIONAL_LAWS, instrument_ids, instrument_url},
@@ -214,9 +214,14 @@ fn run(args: &[String]) -> Result<String, String> {
         }
         ("主体" | "actor", [name, ..]) if tail.len() <= 2 => {
             let filter = tail.get(1);
+            let actor = Actor::ALL
+                .iter()
+                .copied()
+                .find(|a| a.label() == name)
+                .ok_or("没有匹配规范，使用 basic-law 主体 查看可选名称")?;
             for p in all() {
-                for c in p.clauses {
-                    if c.actor.label() == name && filter.is_none_or(|k| c.kind.label() == k) {
+                for c in p.for_actor(actor) {
+                    if filter.is_none_or(|k| c.kind.label() == k) {
                         writeln!(out, "{} · {}　{}", p.id, c.kind.label(), c.text).unwrap();
                     }
                 }
