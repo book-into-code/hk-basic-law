@@ -36,7 +36,7 @@
 | [演算](https://books-as-code.github.io/hk-basic-law/#lab/nominate) | 调整行政长官提名在五个界别中的分布，分别查看总人数与各界别门槛。 |
 | [源码](https://books-as-code.github.io/hk-basic-law/#code/flow) | 回放法案发回、重议、解散、重选与签署的路径。把第一轮赞成票改为 59，观察 `Bill::apply` 停在哪个状态。 |
 
-交互参考[西游演算](https://pocket-nexus.github.io/xiyouji/)。点侧栏里的主体或条文可继续追读，顶部路径可以逐层返回。按 `Esc` 收起侧栏，按 `/` 搜索，用左右方向键翻条。选「整页打开」即可得到对应的分享链接。
+交互参考[西游演算](https://books-as-code.github.io/xiyouji/)。点侧栏里的主体或条文可继续追读，顶部路径可以逐层返回。按 `Esc` 收起侧栏，按 `/` 搜索，用左右方向键翻条。选「整页打开」即可得到对应的分享链接。
 
 <details>
 <summary>查看表决、条文关联和法案回放截图</summary>
