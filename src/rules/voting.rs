@@ -64,8 +64,8 @@ pub enum OrdinaryMotion {
 
 /// 第 68、75 条及附件二第七项。特别表决另行计算。
 pub fn ordinary_vote(motion: OrdinaryMotion, committee: Division, others: Division) -> Evaluation {
-    committee.validate("选委会组", COMMITTEE_SEATS)?;
-    others.validate("功能团体与直选合组", FUNCTIONAL_SEATS + DIRECT_SEATS)?;
+    committee.validate("选举委员会组", COMMITTEE_SEATS)?;
+    others.validate("功能团体及分区直选组", FUNCTIONAL_SEATS + DIRECT_SEATS)?;
     let present = committee.present + others.present;
     let mut checks = vec![Check::minimum("全体出席人数", present, QUORUM)];
     match motion {
@@ -75,8 +75,8 @@ pub fn ordinary_vote(motion: OrdinaryMotion, committee: Division, others: Divisi
         }
         OrdinaryMotion::MemberProposal => {
             for (name, group) in [
-                ("选委会组过半", committee),
-                ("功能团体与直选合组过半", others),
+                ("选举委员会组过半", committee),
+                ("功能团体及分区直选组过半", others),
             ] {
                 checks.push(group.threshold(name, group.present, majority(group.present)));
             }
@@ -118,15 +118,15 @@ pub fn special_vote(motion: SpecialMotion, votes: Division) -> Evaluation {
     ))
 }
 
-/// 第 73 条第九项。只检验提出弹劾案前的联署和末次表决数字。
+/// 第 73 条第九项。只检验提出弹劾案前的联合动议和末次表决数字。
 pub fn impeachment(signatures: u32, votes: Division) -> Evaluation {
     if signatures > SEATS {
-        return Err(InputError("联署人数超过全体议员数".into()));
+        return Err(InputError("联合动议人数超过全体议员数".into()));
     }
     let mut checks = special_vote(SpecialMotion::Impeachment, votes)?.checks;
     checks.insert(
         0,
-        Check::minimum("联署达全体四分之一", signatures, SEATS.div_ceil(4)),
+        Check::minimum("联合动议达全体四分之一", signatures, SEATS.div_ceil(4)),
     );
     Ok(Report::assess(
         checks,

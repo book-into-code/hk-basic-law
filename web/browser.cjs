@@ -20,7 +20,52 @@ async function exercise(page) {
   const key=k=>page.keyboard.press(k);
   const count=async(s,n)=>assert.equal(await page.locator(s).count(),n,s);
   const overflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,page.url());
+  const script = (id,root='header')=>click(root+' [data-lang="'+id+'"]');
+  const checkFont = async (region,selector)=>{
+    const family='Basic Law Serif '+region;
+    const loaded=await page.evaluate(async ([family,selector])=>{
+      const el=document.querySelector(selector);
+      await document.fonts.ready;
+      const actual=getComputedStyle(el).fontFamily;
+      return actual.includes(family)&&[...document.fonts].some(f=>f.family.replaceAll('"','')===family&&f.status==='loaded');
+    },[family,selector]);
+    assert(loaded,'應載入內嵌字型 '+family+' ('+selector+')');
+  };
   await page.goto(start);
+  await count('html[lang="zh-Hant-HK"]',1);
+  await text('.identity h1','立法會');
+  await text('.tally','項規範');
+  await checkFont('HK','.identity h1');
+  // 字形转换不应令页面中可见的条文或演算标题检索不到。
+  const misses=await page.evaluate(()=>{
+    const values=new Set(data.chapters);
+    const collect=(...labels)=>labels.forEach(label=>values.add(label));
+    for(const p of entries)collect(p.label,p.han,p.title,p.section,...p.clauses.flat());
+    for(const s of data.scenarios) {
+      collect(s.title,s.note,...s.fields.map(f=>f.label));
+      for(const args of [s.fields.map(f=>f.initial),s.fields.map(f=>f.max),s.fields.map(()=>0)]){
+        const result=read(rust.evaluate(s.idx,args.length,...args));
+        if(result.error)collect(result.error);
+        else collect(result.summary,...result.checks.flat());
+      }
+    }
+    return [...values].filter(v=>typeof v==='string'&&searchText(hongKong(v))!==v);
+  });
+  assert.deepEqual(misses,[]);
+  await click('header #find-open');
+  await one('#query').fill('顛覆');
+  await count('#matches [data-article="23"]',1);
+  await one('#query').fill('選委會');
+  await count('#matches [data-article="161"]',1);
+  await one('#query').fill('候選人資格審查委員會');
+  await count('#matches [data-article="162"]',1);
+  await one('#query').fill('通訊 秘密');
+  await count('#matches [data-article="30"]',1);
+  await key('Escape');
+  await script('sc');
+  await count('html[lang="zh-Hans"]',1);
+  await checkFont('SC','.identity h1');
+
   await text('.identity h1','立法会');
   await count('.chamber-plot circle',90);
   await count('.digest-line',21);
@@ -35,6 +80,13 @@ async function exercise(page) {
   await click('#sheet [data-article="73"]');
   await text('#sheet-heading','第七十三条');
   await count('#crumbs button',3);
+  await script('tc','#sheet');
+  await text('#sheet-heading','第七十三條');
+  await text('#sheet .paragraph:nth-of-type(1), #sheet .entry','立法會');
+  await count('#sheet .subhead a[href*="/tc/"]',1);
+  await script('sc','#sheet');
+  await count('#crumbs button',3);
+  await count('#sheet .subhead a[href*="/sc/"]',1);
   await click('#sheet [data-pop]');
   await text('#sheet-heading','立法会');
   await click('#crumbs [data-level="0"]');
@@ -106,6 +158,10 @@ async function exercise(page) {
   await click('.vote-modes [data-rule=member]');
   await text('#result','未达普通表决门槛');
   await one('#field3').fill('26');await text('#result','达到普通表决门槛');
+  await script('tc');
+  await text('#result','達到普通表決門檻');
+  assert.equal(await one('#field3').inputValue(),'26');
+  await script('sc');
   await click('#contrast button');await text('#field3 + button','+');
   await count('.seat.s0',56);
   await one('#field0').fill('8');
@@ -136,10 +192,37 @@ async function exercise(page) {
   await section(2);
   await click('#reader');
   await text('#article h1','第二十七条');
+  await checkFont('SC','.clause p');
+  await script('tc');
+  await text('#article h1','第二十七條');
+  await text('#article .clause','香港居民');
+  await text('#article .clauses','新聞與出版自由');
+  await checkFont('HK','.clause p');
+  await count('#article .section-label a[href*="/tc/"]',1);
+  await count('#article a[hreflang="zh-Hans"][href*="/sc/"]',1);
+  await text('#rust-code','条文!(27');
+  const narrow=await one('#menu-open').isVisible();
+  if(narrow){
+    await click('#menu-open');
+    await script('sc','#rail');
+    await text('#nav-count','九章  ·  160 条');
+    await script('tc','#rail');
+    await text('#nav-count','九章  ·  160 條');
+  }
+  await one('#search-box').fill('新聞 出版');
+  await count('#contents [href="#27"]',1);
+  await one('#search-box').fill('新闻 出版');
+  await count('#contents [href="#27"]',1);
+  await one('#search-box').fill('');
+  if(narrow)await click('#menu-close');
+  await overflow();
   await click('#atlas-link');
+  await text('.entry h1','第二十七條');
+  await script('sc');
   await text('.entry h1','第二十七条');
   await click('#about-open');
   await text('#about .license','LicenseRef-MITNC-1.0');
+  await count('#about .license',3);
   await key('Escape');
   assert.deepEqual(errors,[]);
 }

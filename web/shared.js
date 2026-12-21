@@ -58,8 +58,8 @@ function inputControls(s) {
     <div id="seats" role="img"></div>
     <div class="vote-table">
       <span></span><span>出席</span><span>赞成</span>
-      <label for="field0">选委会组</label>${voteInput(0)}${voteInput(1)}
-      <label for="field2">功能及直选组</label>${voteInput(2)}${voteInput(3)}
+      <label for="field0">选举委员会组</label>${voteInput(0)}${voteInput(1)}
+      <label for="field2">功能团体及<span>分区直选组</span></label>${voteInput(2)}${voteInput(3)}
     </div>`:'';
   return votes || inputs.join('');
 }
@@ -80,8 +80,8 @@ function drawSeats(values) {
   const slot=$('seats');
   if(!slot) return;
   if(!values) {
-    slot.innerHTML='<p class="invalid-chart">检查出席人数和赞成票后重新绘制。</p>';
-    slot.setAttribute('aria-label','票数输入有误');
+    mount(slot, '<p class="invalid-chart">检查出席人数和赞成票后重新绘制。</p>');
+    writeAttr(slot, 'aria-label', '票数输入有误');
     return;
   }
   const [a,y,b,z]=values, yes=y+z, present=a+b, groups=[scenario.fields[0].max,scenario.fields[2].max];
@@ -98,11 +98,11 @@ function drawSeats(values) {
     return `<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.08" class="seat s${state}"/>`;
   }).join('');
   const info = labels.map((name,i)=>name+counts[i]).join('，');
-  slot.setAttribute('aria-label',info);
-  slot.innerHTML=`<svg class="assembly" viewBox="0 0 252 126" aria-hidden="true">${dots}
+  writeAttr(slot, 'aria-label', info);
+  mount(slot, `<svg class="assembly" viewBox="0 0 252 126" aria-hidden="true">${dots}
      <text x="126" y="104" text-anchor="middle" class="vote-total">${yes}</text>
      <text x="126" y="121" text-anchor="middle" class="vote-sub">赞成票</text></svg>
-     <div class="key">${labels.map((title,i)=>`<span><i class="s${i}"></i>${title} <b>${counts[i]}</b></span>`).join('')}</div>`;
+     <div class="key">${labels.map((title,i)=>`<span><i class="s${i}"></i>${title} <b>${counts[i]}</b></span>`).join('')}</div>`);
 }
 function calculate() {
   const fields=scenario.fields.map((f,i)=>$('field'+i));
@@ -126,15 +126,15 @@ function calculate() {
   result.dispatchEvent(new CustomEvent('computed', {detail:{values, report:r}}));
   result.className=r.error?'invalid':r.passed?'pass':'miss';
   if(r.error) {
-    result.innerHTML=`<div class="outcome">${icon('info')}请检查输入</div><p>${escapeHTML(r.error)}</p>`;
+    mount(result, `<div class="outcome">${icon('info')}请检查输入</div><p>${escapeHTML(r.error)}</p>`);
     return;
   }
-  result.innerHTML=`<div class="outcome">${icon(r.passed?'check':'info')}${escapeHTML(r.summary)}</div>
-    ${r.checks.map(([name,met,text])=>`<div class="breakdown ${met?'':'unmet'}"><span>${icon(met?'check':'close')}${escapeHTML(name)}</span><b>${escapeHTML(text)}</b></div>`).join('')}`;
+  mount(result, `<div class="outcome">${icon(r.passed?'check':'info')}${escapeHTML(r.summary)}</div>
+    ${r.checks.map(([name,met,text])=>`<div class="breakdown ${met?'':'unmet'}"><span>${icon(met?'check':'close')}${escapeHTML(name)}</span><b>${escapeHTML(text)}</b></div>`).join('')}`);
 }
 function announce(message) {
   clearTimeout(toastTimer);
-  $('toast').textContent=message;
+  writeLabel($('toast'), message);
   $('toast').hidden=false;
   toastTimer=setTimeout(()=>$('toast').hidden=true, 2600);
 }
@@ -155,7 +155,9 @@ async function copyCode() {
   }
 }
 
+/*LANGUAGE*/
 function boot() {
+  startLanguage();
   const module = new WebAssembly.Module(bytes('/*WASM*/'));
   rust=new WebAssembly.Instance(module).exports;
   data=read(rust.catalogue());

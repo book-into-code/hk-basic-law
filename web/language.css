@@ -1,0 +1,86 @@
+/* 內嵌字型同時供獨立檔案與 GitHub Pages 使用。 */
+@font-face{font-family:"Basic Law Serif HK";font-weight:200 900;font-style:normal;font-display:swap;src:url("data:font/woff2;base64,/*SERIF_HK*/") format("woff2")}
+@font-face{font-family:"Basic Law Serif SC";font-weight:200 900;font-style:normal;font-display:swap;src:url("data:font/woff2;base64,/*SERIF_SC*/") format("woff2")}
+:root{--serif:"Basic Law Serif HK","Songti TC","Noto Serif CJK HK","Source Han Serif HC","PMingLiU",serif}
+:root:lang(zh-Hans){--serif:"Basic Law Serif SC","Songti SC","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.language{display:inline-flex;flex:none;align-items:center;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--sheet);font:500 14px/1 -apple-system,BlinkMacSystemFont,"PingFang HK","PingFang SC","Microsoft Yahei",sans-serif}
+.language button{display:grid;place-items:center;color:var(--muted);width:33px;height:32px;position:relative}
+.language button+button{border-left:1px solid var(--rule)}
+.language button[aria-pressed=true]{color:var(--red,var(--rust));background:var(--blush,var(--rose));font-weight:650}
+.language button:hover{color:var(--red,var(--rust))}
+.language button:focus-visible{outline-offset:-3px}
+html[lang="zh-Hant-HK"] .clause p,html[lang="zh-Hans"] .clause p{font-weight:480}
+@media(max-width:1190px){
+  .top{gap:3.3vw}
+  .top #sections{gap:2.1vw}
+  .top .tools{gap:14px}
+  .quick kbd{display:none}
+}
+@media(max-width:1050px){
+  .top .quick span{display:none}
+  .top .quick{border:0;background:transparent;padding:5px}
+  .top #reader span{display:none}
+  .language button{height:31px;width:31px}
+}
+@media(min-width:741px) and (max-width:880px){
+  .top{gap:2.5vw}
+  .top .tools{gap:8px}
+  .top #sections{gap:1.8vw}
+  .top .wordmark span{font-size:21px}
+}
+@media(max-width:740px){
+  .top{gap:0}
+  .top #sections{gap:0}
+  .top .tools{gap:11px}
+  .language button{height:30px;width:31px}
+  .sheet-bar .language button{width:27px;height:28px}
+  .sheet-bar .language{font-size:13px}
+  .sheet-bar{gap:5px;padding:10px 9px}
+  .tools .plain{white-space:nowrap}
+  #rust-code .code-line{line-height:1.83}
+  .vote-table label{line-height:1.45}
+}
+@media(max-width:570px){
+  .top .tools{gap:8px}
+  .tools .language{font-size:13px}
+  .tools .language button{width:29px;height:29px}
+  header .edition,#atlas-link .ic,#jump .ic{display:none}
+  .brand{flex:none}
+  .brand strong{font-size:20px}
+  #jump{padding-inline:4px}
+  #about-open{padding:5px 1px}
+  #menu-open{margin-right:3px;width:30px}
+  #rail .language{margin-left:auto;margin-right:12px}
+}
+@media(max-width:461px){
+  .top .tools{gap:8px}
+  #repo{display:none}
+  .wordmark span{font-size:21px}
+  .tools .language button{width:28px}
+  .tools{gap:7px}
+  .brand{gap:6px}
+  .brand strong{font-size:19px}
+  #menu-open{width:26px}
+  .seal{width:27px}
+  .sheet-bar #full span{display:none}
+}
+@media(max-width:380px){
+  .top .tools{gap:6px}
+  .wordmark span{font-size:20px;letter-spacing:.04em}
+  .brand .seal{display:none}
+  .tools{gap:6px}
+  .tools .language button{width:26px}
+}
+@media(max-width:346px){
+  .top .tools,.tools{gap:4px}
+  .wordmark{gap:7px}
+  .wordmark svg{width:26px;height:26px}
+  .wordmark span{font-size:18px}
+  .tools .language button{width:25px}
+  .brand strong{font-size:17px}
+  .tools #atlas-link,.tools #jump{font-size:12px}
+  #jump{padding:5px 2px}
+  .brand{gap:3px}
+}
+@media print{.language{display:none!important}}

@@ -103,6 +103,14 @@ fn function_code(id: &str) -> Snippet {
 
 const LICENSE: &str = include_str!("../LICENSE");
 
+fn notice(title: &str, text: &str) -> String {
+    let content = text
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;");
+    format!(r#"<details class="license"><summary>{title}</summary><pre>{content}</pre></details>"#)
+}
+
 fn assemble(template: &str, styles: &str, script: &str, wasm: &[u8]) -> String {
     let mut functions = vec![];
     let mut refs = vec![];
@@ -111,23 +119,43 @@ fn assemble(template: &str, styles: &str, script: &str, wasm: &[u8]) -> String {
         functions.push(format!("{}: '{}'", id, base64(src.code.as_bytes())));
         refs.push(format!("{}:['{}',{}]", id, src.file, src.line));
     }
-    let notice = format!(
-        r#"<details class="license"><summary>许可协议 · MITNC-1.0</summary><pre>{}</pre></details>"#,
-        LICENSE
-            .replace('&', "&amp;")
-            .replace('<', "&lt;")
-            .replace('>', "&gt;")
-    );
+    let notices = [
+        notice("许可协议 · MITNC-1.0", LICENSE),
+        notice(
+            "繁体字型 · Noto Serif HK · SIL OFL 1.1",
+            include_str!("../web/fonts/OFL-HK.txt"),
+        ),
+        notice(
+            "简体字型 · Noto Serif SC · SIL OFL 1.1",
+            include_str!("../web/fonts/OFL-SC.txt"),
+        ),
+    ]
+    .join("\n");
+    let lang_css = include_str!("../web/language.css")
+        .replace(
+            "/*SERIF_HK*/",
+            &base64(include_bytes!("../web/fonts/serif-hk.woff2")),
+        )
+        .replace(
+            "/*SERIF_SC*/",
+            &base64(include_bytes!("../web/fonts/serif-sc.woff2")),
+        );
     template
         .replace("<!--ICONS-->", include_str!("../web/icons.svg"))
-        .replace("<!--LICENSE-->", &notice)
+        .replace("<!--LICENSE-->", &notices)
+        .replace("<!--LANGUAGE-->", include_str!("../web/language.html"))
+        .replace("/*COURT*/", &base64(include_bytes!("../web/court.svg")))
         .replace("/*STYLES*/", styles)
         .replace("/*CONTROLS*/", include_str!("../web/controls.css"))
         .replace("/*APP*/", script)
+        .replace("/*REPOSITORY*/", env!("CARGO_PKG_REPOSITORY"))
         .replace("/*SHARED*/", include_str!("../web/shared.js"))
+        .replace("/*LANGUAGE*/", include_str!("../web/language.js"))
+        .replace("/*DICTIONARY*/", include_str!("../web/zh-HK.json"))
         .replace("/*FUNCTIONS*/", &functions.join(",\n"))
         .replace("/*LOCATIONS*/", &refs.join(",\n"))
         .replace("/*WASM*/", &base64(wasm))
+        .replace("/*LANG_CSS*/", &lang_css)
 }
 
 fn main() -> io::Result<()> {

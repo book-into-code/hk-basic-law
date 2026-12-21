@@ -1,5 +1,5 @@
 // 所有导航共享同一份 WebAssembly 目录。索引只在启动时构造一次。
-const repo='https://github.com/doodlewind/hk-basic-law';
+const repo='/*REPOSITORY*/';
 const esc=escapeHTML;
 const uniq=a=>[...new Set(a)];
 const count=(a,fn)=>a.reduce((n,x)=>n+Number(fn(x)),0);
@@ -59,7 +59,7 @@ function actions(p){
 }
 function official(p){
   const docs=p.instruments.map(([id,url])=>outside(url,'文件 '+id)).join('');
-  return `<div class="official"><div class="links"><span>官网原文</span>${outside(p.url,'简体')}${outside(p.url.replace('/sc/','/tc/'),'繁體')}${outside(p.url.replace('/sc/','/en/'),'English')}</div>
+  return `<div class="official"><div class="links"><span>政府网站原文</span>${languageLink(p.url,'简体','zh-Hans')}${languageLink(p.url.replace('/sc/','/tc/'),'繁體','zh-Hant-HK')}${outside(p.url.replace('/sc/','/en/'),'English')}</div>
     ${docs?`<div class="links"><span>相关注释</span>${docs}${p.id===163?outside(data.national,'在港实施清单'):''}</div>`:''}
     <p>${esc(data.notice)}</p></div>`;
 }
@@ -76,7 +76,7 @@ function articleBody(p,side=false,focus='') {
   return `<article class="entry">
     <div class="trail"><span>${esc(where)}</span>${pager(p,side)}</div>
     <${heading} ${side?'id="sheet-heading"':''}><small>${p.han}</small>${esc(p.title)}</${heading}>
-    <div class="subhead"><b>条文转述</b>${outside(p.url,'官网原文')}</div>
+    <div class="subhead"><b>条文转述</b>${outside(p.url,'政府网站原文')}</div>
     ${clauses}${actions(p)}
     ${rules.length?`<${subtitle} class="section-head">相关演算</${subtitle}>${ruleRows(rules)}`:''}
     ${p.related.length?`<${subtitle} class="section-head">关联阅读</${subtitle}><div class="related">${p.related.map(n=>articleRow(entries[n])).join('')}</div>`:''}
@@ -90,8 +90,8 @@ function articlePage(p){
     return `<details ${i===part(p)?'open':''}><summary>${i===10?'':`<small>第${han[i]}章</small>`}<span>${esc(name)}</span>${icon('chevron')}</summary>
       <div class="index-nums${i===10?' annex-list':''}">${list.map(q=>`<a href="#article/${q.id}"${selected(p.id,q.id)} title="${esc(q.title)}" aria-label="${q.label} ${esc(q.title)}">${i===10?q.label:q.id}</a>`).join('')}</div></details>`;
   }).join('');
-  main.innerHTML=`<div class="read-grid"><aside class="book-index sticky"><div class="subhead"><b>条文目录</b><span>九章 · 160 条</span></div>${items}</aside>
-    <div class="mobile-select">${articleSelect(p,'article')}</div>${articleBody(p)}</div>`;
+  mount(main, `<div class="read-grid"><aside class="book-index sticky"><div class="subhead"><b>条文目录</b><span>九章 · 160 条</span></div>${items}</aside>
+    <div class="mobile-select">${articleSelect(p,'article')}</div>${articleBody(p)}</div>`);
   const active=main.querySelector('.book-index [aria-current]');
   if(active) active.parentElement.closest('aside').scrollTop=Math.max(0,active.offsetTop-250);
 }
@@ -109,10 +109,10 @@ function openSide(type,value,focus=''){
 function showSide(jump=false) {
   const {type,value,focus,scroll}=stack.at(-1);
   const labels=stack.map((item,i)=>`<button data-level="${i}"${selected(i,stack.length-1)}>${esc(item.type==='article'?entries[item.value].label:item.value)}</button>`);
-  $('crumbs').innerHTML=labels.join(icon('chevron'));
+  mount($('crumbs'), labels.join(icon('chevron')));
   $('full').href=path(type,value);
   sheet.querySelector('[data-pop]').disabled=stack.length<2;
-  sheetContent.innerHTML=type==='article'?articleBody(entries[value],true,focus):personDetail(value);
+  mount(sheetContent, type==='article'?articleBody(entries[value],true,focus):personDetail(value));
   if(!sheet.open) sheet.showModal();
   sheetContent.focus({preventScroll:true});
   sheetContent.scrollTop=scroll;
@@ -136,7 +136,7 @@ function find(query=''){
   $('query').focus();
 }
 function showMatches(){
-  const input=$('query').value.trim().toLowerCase().replaceAll('條','条').replaceAll('〇','零');
+  const input=searchText($('query').value.trim().toLowerCase());
   const terms=input.split(/\s+/);
   const match=text=>terms.every(t=>text.toLowerCase().includes(t));
   const number=input.match(/^(?:第)?(\d+)(?:条)?$/);
@@ -153,7 +153,7 @@ function showMatches(){
   }).join('');
   const html=labels+(rows?`<h3>${input?'条文 · '+results.length:'常用条文'}</h3>${rows}`:'')+
     (rules.length?`<h3>演算 · ${rules.length}</h3>${ruleRows(rules)}`:'');
-  $('matches').innerHTML=html||'<p class="empty">未找到匹配项。可试「通讯」「立法会」或「75」。</p>';
+  mount($('matches'), html||'<p class="empty">未找到匹配项。可试「通讯」「立法会」或「75」。</p>');
   $('matches').scrollTop=0;
   searchIndex=0;
   focusMatch(0);

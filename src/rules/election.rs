@@ -60,7 +60,7 @@ pub enum Constituency {
 pub fn legco_nomination(sectors: Nominations, constituency: Constituency) -> Evaluation {
     let total = validate_sectors(sectors)?;
     let mut checks = vec![match constituency {
-        Constituency::Committee => Check::range("选委会合计", total, 10, 20),
+        Constituency::Committee => Check::range("选举委员会合计", total, 10, 20),
         Constituency::Functional { local_voters } => {
             Check::range("功能界别选民", local_voters, 10, 20)
         }

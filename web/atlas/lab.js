@@ -16,7 +16,7 @@ function calculation(s){
   const left=groups.map(group=>`<details ${choice===group?'open':''}>
     <summary>${esc(group[0])}<small>${group[1].length}</small>${icon('chevron')}</summary>
     <div>${group[1].map(id=>`<a href="#lab/${id}"${selected(id,s.id)}>${esc(byName[id].title)}</a>`).join('')}</div></details>`).join('');
-  main.innerHTML=`<div class="lab">
+  mount(main, `<div class="lab">
     <aside class="rule-index sticky"><div class="subhead"><h2>演算目录</h2><span>${data.scenarios.length} 个场景</span></div>${left}</aside>
     <div class="mobile-select">${scenarioSelect(s,'lab')}</div>
     <section class="experiment">
@@ -33,12 +33,12 @@ function calculation(s){
         </div>
       </div>
       <h3 class="section-head">依据条文</h3><div class="related">${s.sources.map(id=>articleRow(entries[id])).join('')}</div>
-    </section></div>`;
+    </section></div>`);
   if(paired(s)) $('result').addEventListener('computed',e=>{
     const {values,report}=e.detail;
     const other=s.id==='government'?byName.member:byName.government;
     const next=report.error?null:read(rust.evaluate(other.idx,values.length,...values));
-    $('contrast').innerHTML=next?`<button data-rule="${other.id}"><span>同票数 · ${other.title}</span><b>${esc(next.summary)} ${icon('arrow')}</b></button>`:'';
+    mount($('contrast'), next?`<button data-rule="${other.id}"><span>同票数 · ${other.title}</span><b>${esc(next.summary)} ${icon('arrow')}</b></button>`:'');
   });
   calculate();
 }
@@ -67,7 +67,7 @@ function codePage(id){
   const line=p?p.line:sourceRefs[s?.id??'apply'][1];
   const text=p?p.rust:decoder.decode(bytes(functions[s?.id??'apply']));
   const panel=p?codeArticle(p):s?codeExperiment(s):replayControls();
-  main.innerHTML=top+`<div class="code-grid">${showSource(text,file,line)}<section class="explain">${panel}</section></div>`;
+  mount(main, top+`<div class="code-grid">${showSource(text,file,line)}<section class="explain">${panel}</section></div>`);
   if(p) {
     $('excerpt').onpointerover=e=>{
       const row=e.target.closest('[data-focus]');
@@ -76,10 +76,10 @@ function codePage(id){
     $('excerpt').onfocusin=$('excerpt').onpointerover;
     $('code-ruler').oninput=e=>{
       const item=entries[Number(e.target.value)];
-      $('code-pos').textContent=item.label+' · '+item.title;
-      $('rust-code').parentElement.outerHTML=showSource(item.rust,item.file,item.line);
-      $('excerpt').innerHTML=definition(item);
-      main.querySelector('.explain .pager').outerHTML=pager(item,false,'code');
+      writeLabel($('code-pos'), item.label+' · '+item.title);
+      replaceView($('rust-code').parentElement, showSource(item.rust,item.file,item.line));
+      mount($('excerpt'), definition(item));
+      replaceView(main.querySelector('.explain .pager'), pager(item,false,'code'));
       const tabs=main.querySelectorAll('.code-menu .segments a');
       tabs[1].href=path('code',item.id);
       tabs[2].href=path('code',preferred(item)?.id??'government');
@@ -124,7 +124,7 @@ function replayControls(){
   return `<div class="subhead"><h1>一项法案的去向</h1><button id="reset-replay" class="text-action">${icon('reset')}重置</button></div>
     <p class="note">从立法会通过一项普通法案开始。可拖动进度查看每一步的状态，也可改变票数或选择另一条路径。</p>
     <label class="select-wrap"><select id="route" aria-label="选择法案路径">${routes.map((r,i)=>`<option value="${i}" ${i===flow.route?'selected':''}>${r}</option>`).join('')}</select>${icon('chevron','down')}</label>
-    ${['原立法会重议','新一届表决'].map((name,i)=>`<label class="ballot-slider"><span>${name}<output id="count${i}"></output></span><input id="votes${i}" type="range" min="0" max="${data.seats.reduce((a,b)=>a+b)}" value="${i?flow.second:flow.first}" aria-label="${name}赞成票"></label>`).join('')}
+    ${['原立法会重议','重选后表决'].map((name,i)=>`<label class="ballot-slider"><span>${name}<output id="count${i}"></output></span><input id="votes${i}" type="range" min="0" max="${data.seats.reduce((a,b)=>a+b)}" value="${i?flow.second:flow.first}" aria-label="${name}赞成票"></label>`).join('')}
     <div id="steps"></div><div class="walk"><button data-walk="-1" aria-label="上一步">${icon('chevron','back')}</button>
       <input type="range" min="0" max="6" id="walk" aria-label="回放步骤"><button data-walk="1" aria-label="下一步">${icon('chevron')}</button></div>
     <div id="step-now" role="status"></div><p id="halt"></p>
@@ -136,14 +136,14 @@ function drawReplay(){
   flow.route=Number($('route').value);
   flow.first=Number($('votes0').value);flow.second=Number($('votes1').value);
   [flow.first,flow.second].forEach((v,i)=>{
-    $('count'+i).textContent=v+' 票赞成';
+    writeLabel($('count'+i), v+' 票赞成');
     $('votes'+i).parentElement.hidden=flow.route<i+1;
   });
   const {steps,stopped,error}=read(rust.replay(flow.first,flow.second,flow.route));
   historySteps=steps||[];
-  $('halt').textContent=error||stopped||'';
+  writeLabel($('halt'), error||stopped||'');
   $('halt').hidden=!error&&!stopped;
-  $('steps').innerHTML=historySteps.map((name,i)=>`<button data-step="${i}"><i>${i+1}</i><span>${stages[name][0]}</span><small>第${stages[name][1]}条</small></button>`).join('');
+  mount($('steps'), historySteps.map((name,i)=>`<button data-step="${i}"><i>${i+1}</i><span>${stages[name][0]}</span><small>第${stages[name][1]}条</small></button>`).join(''));
   $('walk').max=historySteps.length-1;
   stepTo(flow.position);
 }
@@ -154,7 +154,7 @@ function stepTo(index){
   $('walk').value=flow.position;
   for(const b of $('steps').children)b.setAttribute('aria-pressed',String(Number(b.dataset.step)===flow.position));
   for(const b of main.querySelectorAll('[data-walk]'))b.disabled=flow.position+Number(b.dataset.walk)<0||flow.position+Number(b.dataset.walk)>=historySteps.length;
-  $('step-now').innerHTML=`<code>Stage::${name}</code>${ref(id,entries[id].label+' '+iconText(title))}`;
+  mount($('step-now'), `<code>Stage::${name}</code>${ref(id,entries[id].label+' '+iconText(title))}`);
   const lines=activeCode.split('\n');
   const match=name==='RepassedAfterElection'?lines.findIndex(s=>s.trim()===name):lines.findIndex(s=>s.includes(needle));
   focusLine(match);

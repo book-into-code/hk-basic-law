@@ -47,8 +47,19 @@ for(const s of data.scenarios){
 }
 console.log('Rust / WebAssembly 对照通过，共 '+count+' 组输入，覆盖 '+data.scenarios.length+' 个场景。');
 // 关联的方向、行号和许可也属于可离线核对的发布内容。
-const license=readFileSync('LICENSE','utf8');
-assert(html.includes(license.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')));
+for (const file of ['LICENSE','web/fonts/OFL-HK.txt','web/fonts/OFL-SC.txt']){
+  const notice=readFileSync(file,'utf8');
+  assert(html.includes(notice.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')),file);
+}
+assert(html.includes('<html lang="zh-Hant-HK">'));
+assert(!html.includes('/*REPOSITORY*/'));
+for (const region of ['hk','sc']){
+  const font=readFileSync('web/fonts/serif-'+region+'.woff2');
+  assert.equal(font.toString('ascii',0,4),'wOF2');
+  assert(html.includes('data:font/woff2;base64,'+font.toString('base64')),region);
+}
+assert(html.includes('data:image/svg+xml;base64,'+readFileSync('web/court.svg').toString('base64')));
+console.log('默认繁体、离线字型、图标及许可核对通过。');
 assert(!/\/Users\/|[A-Za-z]:\\Users\\/i.test(Buffer.from(encoded,'base64').toString('utf8')),
   'WebAssembly 包含本机路径。请运行 sh web/build.sh 重建。');
 assert.deepEqual(data.seats,[40,30,20]);

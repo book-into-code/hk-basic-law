@@ -19,7 +19,7 @@ function graph(p,reset=true){
        ${articleRow(q)}<a href="#links/${q.id}" aria-label="以${q.label}为中心" title="以${q.label}为中心">${icon('network')}</a></div>`).join('')||'<p class="empty">未标注关联</p>'}</div></section>`;
   }
   const trail=tour===-1?[]:tours[tour][1];
-  main.innerHTML=pageTitle('条文关联','连线包括原文引用和编辑整理的延伸阅读。点条目可读转述，点连线图标可更换中心。',articleSelect(p,'links'))+
+  mount(main, pageTitle('条文关联','连线包括原文引用和编辑整理的延伸阅读。点条目可读转述，点连线图标可更换中心。',articleSelect(p,'links'))+
     `<div class="tour-menu">${tours.map(([name],i)=>`<button data-tour="${i}"${pressed(tour===i)}>${name}</button>`).join('')}</div>
     ${trail.length?`<nav class="tour" aria-label="主题选读">${trail.map(n=>`<a href="#links/${n}"${selected(n,p.id)}>${entries[n].label}</a>`).join(icon('chevron'))}</nav>`:''}
     <div class="graph" id="graph">
@@ -33,7 +33,7 @@ function graph(p,reset=true){
       ${side(outgoing,'to')}
     </div>
     <div class="graph-foot"><span>${p.label}与 ${p.related.length} 个条目相连，双向关联会在两侧分别列出。</span>
-      ${preferred(p)?`<a class="inline-link" href="#lab/${preferred(p).id}">${preferred(p).title} ${icon('arrow')}</a>`:''}</div>`;
+      ${preferred(p)?`<a class="inline-link" href="#lab/${preferred(p).id}">${preferred(p).title} ${icon('arrow')}</a>`:''}</div>`);
   graphObserver.observe($('graph'));
   drawGraph();
 }
@@ -62,7 +62,7 @@ let scoreMode='kind', zoom=1, scoreId=75;
 const bodyEntries=()=>entries.slice(1,161);
 function scorePage(p) {
   scoreId=p.id;
-  main.innerHTML=pageTitle('全书总谱','一列一条，颜色越深，标注的规范越多。选择任意一列可查阅条文，点色块可定位对应段落。',
+  mount(main, pageTitle('全书总谱','一列一条，颜色越深，标注的规范越多。选择任意一列可查阅条文，点色块可定位对应段落。',
     `<div class="segments"><button data-score-mode="kind">规范性质</button><button data-score-mode="who">主体</button></div>`)+
     `<div class="score-actions">
       <div class="zoom"><button id="less" aria-label="缩小总谱">−</button><button id="fit" title="恢复全览">全览</button><button id="more" aria-label="放大总谱">+</button></div>
@@ -73,7 +73,7 @@ function scorePage(p) {
       <div id="score" tabindex="0" role="region" aria-label="全书条文分布，使用左右键逐条移动"></div>
     </div>
     <div class="scrub"><span>第 1 条</span><input id="ruler" type="range" min="1" max="160" value="${p.id}" aria-label="选择总谱中的条文"><span>第 160 条</span></div>
-    <div id="inspection"></div>`;
+    <div id="inspection"></div>`);
   drawScore();
   scoreObserver.observe($('score-width'));
 }
@@ -92,11 +92,11 @@ function drawScore(){
     }).join('');
     return `<div class="score-row"><div class="axis-label">${scoreMode==='kind'?esc(label):person(label)}<small>${list.length}</small></div><div class="track">${dots}</div></div>`;
   }).join('');
-  $('score').innerHTML=`<div class="matrix">
+  mount($('score'), `<div class="matrix">
     <div class="axis-top"><div class="axis-label">${scoreMode==='kind'?'规范性质':'主体'}<small>项</small></div><div>
       <div class="band">${band}</div><div class="numbers">${numbers}</div></div></div>${body}
     <div id="cursor" aria-hidden="true"></div><div id="hover-col" aria-hidden="true" hidden></div>
-    </div>`;
+    </div>`);
   scaleScore();
   chooseColumn(scoreId,false);
 }
@@ -116,7 +116,7 @@ function scaleScore(){
   });
   $('less').disabled=zoom<=1;
   $('more').disabled=zoom>=5;
-  $('fit').textContent=zoom===1?'全览':zoom+'×';
+  writeLabel($('fit'), zoom===1?'全览':zoom+'×');
   keepColumn();
 }
 const scoreObserver=new ResizeObserver(scaleScore);
@@ -136,7 +136,7 @@ function cursorFor(el,n){
 }
 function scoreStatus(n){
   const p=entries[n];
-  $('score-pos').textContent=chapter(p)+'　'+p.label+' · '+p.title;
+  writeLabel($('score-pos'), chapter(p)+'　'+p.label+' · '+p.title);
 }
 function chooseColumn(id,update=true){
   scoreId=Number(id);
@@ -145,10 +145,10 @@ function chooseColumn(id,update=true){
   $('ruler').value=scoreId;
   $('hover-col').hidden=true;
   scoreStatus(scoreId);
-  $('inspection').innerHTML=`<div><b>${chapter(p)} · ${shortChapters[p.chapter]}</b>
+  mount($('inspection'), `<div><b>${chapter(p)} · ${shortChapters[p.chapter]}</b>
       <h2>${ref(p.id,p.label+'　'+p.title)}</h2>
       <div class="people-links">${uniq(p.clauses.map(c=>c[0])).map(person).join('')}</div></div>
-    <div class="inspect-rows">${p.clauses.map(([who,kind,text],i)=>`<button data-article="${p.id}" data-focus="${i}"><span>${kind}</span><p>${esc(text)}。</p></button>`).join('')}</div>`;
+    <div class="inspect-rows">${p.clauses.map(([who,kind,text],i)=>`<button data-article="${p.id}" data-focus="${i}"><span>${kind}</span><p>${esc(text)}。</p></button>`).join('')}</div>`);
   keepColumn();
   if(update) remember('score',String(scoreId));
 }

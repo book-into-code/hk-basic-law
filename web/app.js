@@ -12,13 +12,13 @@ function navScenario(s) {
   return `<button class="nav-entry" data-rule="${s.id}"${selected(s.id,scenario?.id)}><small>${entries[s.sources[0]].label}</small><span>${escapeHTML(s.title)}</span></button>`;
 }
 function renderRail() {
-  const n = $('contents'), search = $('search-box').value.trim().replaceAll('條','条').replaceAll('〇','零');
+  const n = $('contents'), search = searchText($('search-box').value.trim());
   const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = words => terms.every(term=>words.toLowerCase().includes(term));
   const isBook = mode==='book';
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-  $('search-box').placeholder = isBook ? '条号或关键词' : '演算名称或条号';
-  $('nav-count').textContent = isBook?'九章  ·  160 条  ·  三个附件':'共 '+data.scenarios.length+' 个演算示例';
+  writeAttr($('search-box'), 'placeholder', isBook ? '条号或关键词' : '演算名称或条号');
+  writeLabel($('nav-count'), isBook?'九章  ·  160 条  ·  三个附件':'共 '+data.scenarios.length+' 个演算示例');
   if(search) {
     const number = search.match(/^(?:第)?(\d+)(?:条)?$/);
     const exact = entries.find(p=>p.han===search || p.label===search ||
@@ -27,13 +27,13 @@ function renderRail() {
       number ? p.id===Number(number[1]) && p.id>=1 && p.id<=160 :
       matches([p.label,p.han,p.title,...p.clauses.flat()].join(' '))) :
       data.scenarios.filter(s=>matches([s.title,s.id,...s.sources.flatMap(id=>[entries[id].han,entries[id].label])].join(' ')));
-    n.innerHTML = `<div class="nav-group">匹配 ${filtered.length} 项</div>` + filtered.map(isBook?navEntry:navScenario).join('')+
-      (filtered.length?'':'<p class="empty">未找到匹配项。试试「表决」或「75」。</p>');
+    mount(n, `<div class="nav-group">匹配 ${filtered.length} 项</div>` + filtered.map(isBook?navEntry:navScenario).join('')+
+      (filtered.length?'':'<p class="empty">未找到匹配项。试试「表决」或「75」。</p>'));
     n.scrollTop = 0;
     return;
   }
   if(!isBook) {
-    n.innerHTML = groups.map(([title,items])=>`<div class="nav-group">${title}</div>${items.map(id=>navScenario(byName[id])).join('')}`).join('');
+    mount(n, groups.map(([title,items])=>`<div class="nav-group">${title}</div>${items.map(id=>navScenario(byName[id])).join('')}`).join(''));
     return;
   }
   let nav = `<a class="book-row front" href="#0"${selected(current.id,0)}>${icon('book')}<span>序言</span></a>`;
@@ -44,14 +44,14 @@ function renderRail() {
     nav += `<button class="book-row ${current.chapter===chapter?'is-current':''}" data-ch="${chapter}" aria-expanded="${open}"><small>第${han[chapter]}章</small><span>${escapeHTML(title)}</span>${icon('chevron',open?'down':'')}</button>`;
     if(open) nav+=`<div class="nums">${nums}</div>`;
   });
-  n.innerHTML = nav+'<div class="nav-group annex-label">附件</div>'+entries.slice(161).map(navEntry).join('');
+  mount(n, nav+'<div class="nav-group annex-label">附件</div>'+entries.slice(161).map(navEntry).join(''));
 }
 
 function renderCode() {
   if(!scenario) sourceMode='article';
   activeCode = sourceMode==='function' ? decoder.decode(bytes(functions[scenario.id])) : current.rust;
-  $('code-tabs').innerHTML = `${icon('code')}<button data-source="article" aria-pressed="${sourceMode==='article'}">条文定义</button>`+
-    (scenario?`<button data-source="function" aria-pressed="${sourceMode==='function'}">演算函数</button>`:'');
+  mount($('code-tabs'), `${icon('code')}<button data-source="article" aria-pressed="${sourceMode==='article'}">条文定义</button>`+
+    (scenario?`<button data-source="function" aria-pressed="${sourceMode==='function'}">演算函数</button>`:''));
   $('rust-code').innerHTML = activeCode.split('\n').map((line,i)=>`<span class="line" data-line="${i+1}">${highlighted(line)||' '}</span>`).join('');
   $('rust-code').scrollTop = 0;
   $('code-box').classList.toggle('long',activeCode.split('\n').length>10);
@@ -72,10 +72,10 @@ function renderArticle() {
     const item=entries[id];return `<a href="#${id}"><b>${item.label}</b><span>${escapeHTML(item.title)}</span>${icon('arrow')}</a>`;
   }).join('');
   const documents = p.instruments.map(([no,url])=>outside(url,'文件 '+no)).join('');
-  $('article').innerHTML = `
+  mount($('article'), `
    <div class="crumbs"><span>${crumb}</span><div class="page-nav">${pageLink(p.id-1,true)}${pageLink(p.id+1,false)}</div></div>
    <h1><span>${p.han}</span>${escapeHTML(p.title)}</h1>
-   <div class="section-label"><span>条文转述</span><i></i>${outside(p.url,'官网原文')}</div>
+   <div class="section-label"><span>条文转述</span><i></i>${outside(p.url,'政府网站原文')}</div>
    <div class="clauses">${clauses}</div>
    <div class="code-box" id="code-box">
      <div class="code-head"><div id="code-tabs"></div><button id="copy-code" class="plain" title="复制 Rust 代码" aria-label="复制 Rust 代码">${icon('copy')}复制</button></div>
@@ -83,10 +83,10 @@ function renderArticle() {
    </div>
    <div class="section-label"><span>关联阅读</span><i></i></div>
    <div class="related">${related}</div>
-   <footer><div class="source-links">官网对照　${outside(p.url,'简体')} ${outside(p.url.replace('/sc/','/tc/'),'繁體')} ${outside(p.url.replace('/sc/','/en/'),'English')}</div>
+   <footer><div class="source-links">政府网站　${languageLink(p.url,'简体','zh-Hans')} ${languageLink(p.url.replace('/sc/','/tc/'),'繁體','zh-Hant-HK')} ${outside(p.url.replace('/sc/','/en/'),'English')}</div>
      ${documents?`<div class="source-links">相关文件　${documents} ${p.id===163?outside(data.national,'在港实施清单'):''}</div>`:''}
      <p>${escapeHTML(data.notice)}</p>
-   </footer>`;
+   </footer>`);
   renderCode();
 }
 function selectMenu() {
@@ -99,27 +99,27 @@ function selectMenu() {
 
 function renderPanel() {
   const box=$('panel'), p=current, s=scenario;
-  $('jump').textContent=s?'演算':'索引';
+  writeLabel($('jump'), s?'演算':'索引');
   $('jump').insertAdjacentHTML('afterbegin',icon(s?'sliders':'book'));
   if(!s) {
     const same = entries.filter(q=>p.chapter && q.chapter===p.chapter && q.section===p.section);
     const topics = data.scenarios.filter(t=>t.sources.some(id=>p.related.includes(id))).slice(0,3);
     const name = p.section || (p.chapter ? '本章条文':'研读起点');
     const listing = same.length>1?same:[entries[1],entries[2],entries[5],entries[11],entries[18],entries[158],entries[159]];
-    box.innerHTML = `<div class="panel-title">${icon('book')}<h2>${escapeHTML(name)}</h2></div>
+    mount(box, `<div class="panel-title">${icon('book')}<h2>${escapeHTML(name)}</h2></div>
       <div class="section-index">${listing.map(navEntry).join('')}</div>
       <div class="panel-title other">${icon('sliders')}<h2>${topics.length?'关联演算':'探索演算'}</h2></div>
       ${topics.map(navScenario).join('')}${selectMenu()}
-      <p class="footnote">本条以结构化转述呈现。选择演算后将转到相应条文。</p>`;
+      <p class="footnote">本条以结构化转述呈现。选择演算后将转到相应条文。</p>`);
     return;
   }
   const basis=s.sources.map(id=>`<a href="${link(entries[id],s.id)}"${selected(current.id,id)}>${entries[id].label}</a>`).join('');
-  box.innerHTML=`<div class="panel-title">${icon('sliders')}<h2>规则演算</h2><button class="plain" id="reset-fields">${icon('reset')}重置</button></div>
+  mount(box, `<div class="panel-title">${icon('sliders')}<h2>规则演算</h2><button class="plain" id="reset-fields">${icon('reset')}重置</button></div>
     ${selectMenu()}
     <div class="controls">${inputControls(s)}</div>
     <div id="result" role="status" aria-live="polite"></div>
     <div class="basis"><span>依据</span>${basis}</div>
-    <p class="footnote">${escapeHTML(s.note)}</p>`;
+    <p class="footnote">${escapeHTML(s.note)}</p>`);
   calculate();
 }
 
@@ -163,8 +163,8 @@ function displayEntry(p,s,showPanel=false) {
     sourceMode='article';
   }
   current=p; scenario=s;
-  $('atlas-link').href='index.html#article/'+p.id;
-  document.title=`${p.label} · ${p.title}｜香港基本法 Rust 研读本`;
+  writeAttr($('atlas-link'), 'href', 'index.html#article/'+p.id);
+  pageName(`${p.label} · ${p.title}｜香港基本法 Rust 研读本`);
   renderRail();
   if(articleChanged) {
     renderArticle();
@@ -274,5 +274,5 @@ try {
   render();
 } catch(error) {
   console.error(error);
-  $('article').innerHTML='<h1>无法载入研读本</h1><p>请用支持 WebAssembly 的浏览器打开完整文件，或在项目下运行 cargo run -- 75。</p>';
+  mount($('article'), '<h1>无法载入研读本</h1><p>请用支持 WebAssembly 的浏览器打开完整文件，或在项目下运行 cargo run -- 75。</p>');
 }

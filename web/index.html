@@ -1,22 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f8f7f3">
-<meta name="description" content="用 Rust 逐条表达香港基本法。阅读规范、查看代码、调整参数并核对适用条件。">
-<title>香港基本法 · Rust 研读本</title>
-<style>/*STYLES*/</style>
+<meta name="description" data-sc="用 Rust 逐条表达香港基本法。阅读规范、查看代码、调整参数并核对适用条件。" content="用 Rust 逐條表達香港基本法。閱讀規範、查看程式碼、調整參數並核對適用條件。">
+<title>香港基本法 · Rust 研讀本</title>
+<link rel="icon" href="data:image/svg+xml;base64,/*COURT*/">
+<style>/*STYLES*/
+/*LANG_CSS*/</style>
 </head>
 <body>
 <!--ICONS-->
 <header>
   <button id="menu-open" aria-label="打开目录" class="icon-button"><svg class="ic"><use href="#menu"/></svg></button>
   <a class="brand" href="#75/government" aria-label="香港基本法 Rust 研读本首页">
-    <svg class="seal" aria-hidden="true"><use href="#columns"/></svg>
+    <svg class="seal" viewBox="0 0 44 44" aria-hidden="true"><image width="100%" height="100%" href="data:image/svg+xml;base64,/*COURT*/"/></svg>
     <strong>香港基本法</strong><span class="edition">Rust<span> 研读本</span></span>
   </a>
   <div class="tools">
+      <!--LANGUAGE-->
     <a class="plain" id="atlas-link" href="index.html"><svg class="ic"><use href="#grid"/></svg>图谱</a>
     <button id="jump" class="plain"><svg class="ic"><use href="#sliders"/></svg>演算</button>
     <button id="about-open" class="plain" aria-label="阅读说明"><svg class="ic"><use href="#info"/></svg><span>阅读说明</span></button>
@@ -26,7 +29,7 @@
   <button id="shade" hidden aria-label="收起目录"></button>
   <nav id="rail" aria-label="目录与检索">
     <div class="nav-top">
-      <div class="rail-title"><b>目录与检索</b><button id="menu-close" class="icon-button" aria-label="关闭目录"><svg class="ic"><use href="#close"/></svg></button></div>
+      <div class="rail-title"><b>目录与检索</b><!--LANGUAGE--><button id="menu-close" class="icon-button" aria-label="关闭目录"><svg class="ic"><use href="#close"/></svg></button></div>
       <label class="finder"><svg class="ic"><use href="#search"/></svg><input autocomplete="off" id="search-box" type="search" placeholder="条号或关键词" aria-label="搜索条号或关键词"><kbd>/</kbd></label>
       <div id="modes" class="tabs">
         <button data-mode="book" aria-pressed="true">条文目录</button>
@@ -45,14 +48,14 @@
   <div class="dialog-title"><h2>阅读说明</h2><button id="about-close" class="icon-button" aria-label="关闭说明"><svg class="ic"><use href="#close"/></svg></button></div>
   <p>这份 Rust 学习模型覆盖序言、九章 160 条正文及三个附件。条题、分行、规范分类与关联阅读均为编辑整理。判断具体问题请核对法律文本、相关解释及其他适用规定。</p>
   <h3>怎样对照阅读</h3>
-  <p>按 <kbd>/</kbd> 搜索条号、主体或关键词，用 <kbd>←</kbd> <kbd>→</kbd> 翻条。选择「演算函数」可查看 Rust 源文件中的函数。修改数字或开关，浏览器会在本机执行 Rust 编译出的 WebAssembly。</p>
+  <p>按 <kbd>/</kbd> 搜索条号、主体或关键词，用 <kbd>←</kbd> <kbd>→</kbd> 翻条。繁简体均可检索。切换显示语言时，Rust 源码保留原文，方便复制。选择「演算函数」可查看 Rust 源文件中的函数。修改数字或开关，浏览器会在本机执行 Rust 编译出的 WebAssembly。</p>
   <h3>文本与版本</h3>
-  <p>参考香港特别行政区政府基本法网站。附件一、二采用 2021 年修订内容。附件三的原列项目、后续增减决定和在港实施清单须分别查阅。示例只核对所列条件，不提供法律意见。</p>
+  <p>参考香港特别行政区政府政制及内地事务局的基本法网站。附件一、二采用 2021 年修订内容。附件三的原列项目、后续增减决定和在港实施清单须分别查阅。示例只核对所列条件，不提供法律意见。</p>
   <div class="about-links"><a href="https://www.basiclaw.gov.hk/sc/basiclaw/basiclaw.html" target="_blank" rel="noopener">基本法网站 ↗</a><a href="https://www.basiclaw.gov.hk/sc/basiclaw/national-laws.html" target="_blank" rel="noopener">全国性法律清单 ↗</a></div>
 <!--LICENSE-->
 </dialog>
 <div id="toast" role="status" hidden></div>
-<noscript>此离线研读本需要启用 JavaScript 和 WebAssembly，也可在项目目录运行 cargo run -- 75。</noscript>
+<noscript>此離線研讀本需要啟用 JavaScript 和 WebAssembly，也可在項目目錄運行 cargo run -- 75。</noscript>
 <script>/*APP*/</script>
 </body>
 </html>

@@ -4,8 +4,8 @@ function remember(which,value){
   key=value;
   current=objectAt(value);
   if(current){
-    $('reader').href='reader.html#'+value;
-    document.title=current.label+' · '+current.title+'｜'+paths[which]+' · 香港基本法';
+    writeAttr($('reader'), 'href', 'reader.html#'+value);
+    pageName(current.label+' · '+current.title+'｜'+paths[which]+' · 香港基本法');
   }
   const hash=path(which,value);
   try{history.replaceState(null,'',hash);}catch{}
@@ -25,6 +25,7 @@ function render(reset=true){
   const [which,raw]=location.hash.slice(1).split('/');
   view=Object.hasOwn(paths,which)?which:'people';
   try{key=decodeURIComponent(raw||'');}catch{key='';}
+  if(view==='people')key=searchText(key);
   const p=objectAt(key);
   const valid=view==='people'?people.has(key):
     view==='lab'?Object.hasOwn(byName,key):
@@ -35,8 +36,8 @@ function render(reset=true){
   last[view]=key;
   current=objectAt(key);
   scenario=null;
-  $('sections').innerHTML=Object.entries(paths).map(([id,title])=>
-    `<a href="${path(id,last[id])}"${selected(id,view)}>${title}</a>`).join('');
+  mount($('sections'), Object.entries(paths).map(([id,title])=>
+    `<a href="${path(id,last[id])}"${selected(id,view)}>${title}</a>`).join(''));
   main.dataset.view=view;
   switch(view){
     case 'people':subjectPage(key);break;
@@ -47,8 +48,8 @@ function render(reset=true){
     case 'code':codePage(key);break;
   }
   const heading=current?current.label+' · '+current.title:scenario?scenario.title:view==='code'?'法案回放':key;
-  document.title=heading+'｜'+paths[view]+' · 香港基本法';
-  $('reader').href='reader.html#'+(current?.id??scenario?.sources[0]??(view==='people'?intros[key]?.[0]??people.get(key)[0].p.id:49))+(scenario?'/'+scenario.id:'');
+  pageName(heading+'｜'+paths[view]+' · 香港基本法');
+  writeAttr($('reader'), 'href', 'reader.html#'+(current?.id??scenario?.sources[0]??(view==='people'?intros[key]?.[0]??people.get(key)[0].p.id:49))+(scenario?'/'+scenario.id:''));
   if(reset)window.scrollTo(0,0);
 }
 function theme(toggle=false) {
@@ -59,8 +60,9 @@ function theme(toggle=false) {
   }
   const night=root.dataset.theme==='dark';
   $('theme').innerHTML=icon(night?'sun':'moon');
-  $('theme').title=night?'切换日间模式':'切换夜间模式';
-  $('theme').setAttribute('aria-label',$('theme').title);
+  const caption=night?'切换日间模式':'切换夜间模式';
+  writeAttr($('theme'), 'title', caption);
+  writeAttr($('theme'), 'aria-label', caption);
   document.querySelector('meta[name="theme-color"]').content=night?'#15212b':'#faf9f6';
 }
 function handleClick(e){
@@ -127,6 +129,7 @@ function handleClick(e){
 function keyEvents(e){
   if(e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
   if($('finder').open){
+    if(e.key==='Escape'){e.preventDefault();$('finder').close();return;}
     if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();focusMatch(e.key==='ArrowDown'?1:-1);}
     return;
   }
@@ -184,5 +187,5 @@ try{
   boot();indexBook();bind();theme();render();
 }catch(error){
   console.error(error);
-  main.innerHTML='<h1>无法载入图谱</h1><p>请使用支持 WebAssembly 的浏览器打开完整文件，或在源码目录运行 cargo run -- 75。</p>';
+  mount(main, '<h1>无法载入图谱</h1><p>请使用支持 WebAssembly 的浏览器打开完整文件，或在源码目录运行 cargo run -- 75。</p>');
 }

@@ -60,8 +60,8 @@ const actorFilters=new Map();
 const provisions=rows=>uniq(rows.map(x=>x.p));
 function directory(){
   const names=[...people.keys()].sort((a,b)=>people.get(b).length-people.get(a).length);
-  $('all-actors').innerHTML=`<p>共 ${names.length} 个主体，按所涉规范数排列。</p><div>${names.map(who=>
-    `<a href="${path('people',who)}"${selected(who,key)}><span>${esc(who)}</span><small>${people.get(who).length}</small></a>`).join('')}</div>`;
+  mount($('all-actors'), `<p>共 ${names.length} 个主体，按所涉规范数排列。</p><div>${names.map(who=>
+    `<a href="${path('people',who)}"${selected(who,key)}><span>${esc(who)}</span><small>${people.get(who).length}</small></a>`).join('')}</div>`);
   $('directory').showModal();
 }
 function personDetail(who){
@@ -101,7 +101,7 @@ function subjectPage(who){
   const rules=data.scenarios.filter(s=>items.some(p=>s.sources.includes(p.id)));
   const [idx,tagline]=Object.hasOwn(intros,who)?intros[who]:[rows[0].p.id,rows[0].p.title];
   const actors=leadActors.includes(who)?leadActors:[who,...leadActors.slice(0,6)];
-  main.innerHTML=`<nav class="subject-rail" aria-label="选择主体">
+  mount(main, `<nav class="subject-rail" aria-label="选择主体">
     <div class="subject-strip">${actors.map(a=>`<a href="${path('people',a)}"${selected(a,who)}>${esc(a)}</a>`).join('')}</div>
     <button id="dir-open" aria-label="全部主体">${icon('grid')}<span>全部主体</span> <small>${people.size}</small></button></nav>
     <div class="subject-mast">
@@ -121,7 +121,7 @@ function subjectPage(who){
         <div class="filters">${['',...klass].map(k=>`<button data-kind="${esc(k)}">${esc(k||'全部')}<small>${k?count(rows,r=>r.kind===k):rows.length}</small></button>`).join('')}</div>
         <div id="subject-entries"></div>
       </section>
-    </div>`;
+    </div>`);
   const strip=main.querySelector('.subject-strip');
   const chosen=strip.querySelector('[aria-current]');
   strip.scrollLeft=chosen.offsetLeft-(strip.clientWidth-chosen.offsetWidth)/2;
@@ -139,12 +139,12 @@ function filterRows(){
     b.disabled=n===0;
   }
   const matching=rows.filter(r=>!filter.kind||r.kind===filter.kind);
-  $('subject-entries').innerHTML=provisions(matching).map(p=>{
+  mount($('subject-entries'), provisions(matching).map(p=>{
     const parts=matching.filter(r=>r.p===p);
     return `<div class="digest">
       <button class="digest-title" data-article="${p.id}" data-focus="${parts.map(r=>r.i).join(',')}"><span class="n">${p.label}</span>
       <b>${esc(p.title)}</b>${icon('chevron')}</button>
       ${parts.map(r=>`<button class="digest-line" data-article="${p.id}" data-focus="${r.i}"><span>${r.kind}</span><p>${esc(r.text)}。</p></button>`).join('')}</div>`;
-  }).join('');
+  }).join(''));
   for(const b of main.querySelectorAll('[data-dist]')) b.setAttribute('aria-pressed',String(b.dataset.dist===filter.chapter));
 }

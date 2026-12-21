@@ -90,8 +90,8 @@ macro_rules! scenario {
 macro_rules! ordinary {
     ($id:literal, $title:literal, $motion:ident, $note:literal) => {
         scenario!($id, $title, [A(75), Annex(2), A(68)], $note,
-            [ap: count("选委会组出席", 40, COMMITTEE_SEATS),
-             ay: count("选委会组赞成", 30, COMMITTEE_SEATS),
+            [ap: count("选举委员会组出席", 40, COMMITTEE_SEATS),
+             ay: count("选举委员会组赞成", 30, COMMITTEE_SEATS),
              bp: count("功能团体及直选出席", 50, FUNCTIONAL_SEATS + DIRECT_SEATS),
              by: count("功能团体及直选赞成", 20, FUNCTIONAL_SEATS + DIRECT_SEATS)]
              => ordinary_vote(OrdinaryMotion::$motion, Division::new(ap, ay)?, Division::new(bp, by)?))
@@ -117,13 +117,13 @@ pub static SCENARIOS: &[Scenario] = &[
         "government",
         "政府法案表决",
         GovernmentBill,
-        "一般程序合计两组出席人数。弃权者仍计入出席人数。另有特别规定的表决不适用。"
+        "政府提出的法案按出席会议的全体议员合计。第一组由选举委员会选举产生，第二组由功能团体选举和分区直接选举产生。弃权者也计入出席人数。特别表决另计。"
     ),
     ordinary!(
         "member",
         "议员个人提案表决",
         MemberProposal,
-        "议员个人提出的议案、法案及对政府法案的修正案，须两组分别过半。弃权者仍计入出席人数。"
+        "议员个人提出的议案、法案和对政府法案的修正案，须分别获得选举委员会选举产生的议员和功能团体选举、分区直接选举产生的议员两部分出席者各过半数赞成。弃权者也计入出席人数。"
     ),
     scenario!("repass", "重议原案", [A(49), A(52), A(75), Annex(2)],
         "全体按附件二的 90 席计算。原案达到票数后，还须按第 49、50 条处理。",
@@ -134,8 +134,8 @@ pub static SCENARIOS: &[Scenario] = &[
         [present: count("出席人数", 61, SEATS), yes: count("赞成票", 41, SEATS)]
         => special_vote(SpecialMotion::RemovalOrCensure, Division::new(present, yes)?)),
     scenario!("impeach", "弹劾案的两道票数要求", [A(73), A(75), Annex(2)],
-        "分阶段核对联署和最终票数。调查动议、委员会报告、证据及中央决定均不由程序判断。",
-        [signatures: count("联署人数", 23, SEATS), present: count("最后表决出席", 90, SEATS),
+        "分阶段核对联合动议和最终票数。调查动议、委员会报告、证据及中央决定均需另行核对。",
+        [signatures: count("联合动议人数", 23, SEATS), present: count("最后表决出席", 90, SEATS),
          yes: count("最后表决赞成", 60, SEATS)]
         => impeachment(signatures, Division::new(present, yes)?)),
     scenario!("draft", "议员提出法律草案", [A(74)],
@@ -197,21 +197,21 @@ pub static SCENARIOS: &[Scenario] = &[
          c: count("第三界别", 15, SECTOR_SIZE), d: count("第四界别", 15, SECTOR_SIZE),
          e: count("第五界别", 15, SECTOR_SIZE)] => chief_nomination([a,b,c,d,e])),
     scenario!("ballot", "行政长官选举票数", [Annex(1), A(45), A(15)],
-        "每名选委一票，门槛为超过 750 票。票数不足以取代资格确认和中央任命。",
+        "选举委员会委员每人一票，门槛为超过 750 票。票数不足以取代资格确认和中央任命。",
         [votes: count("候选人得票", 751, COMMITTEE_SIZE)] => chief_ballot(votes)),
-    scenario!("committee", "选委会界别提名议员", [Annex(2), A(68)],
-        "只核对选委会选举产生的议员候选人所获提名的数量和分布，假设均为有效且不重复的提名。",
+    scenario!("committee", "选举委员会界别提名议员", [Annex(2), A(68)],
+        "只核对选举委员会选举产生的议员候选人所获提名的数量和分布，假设均为有效且不重复的提名。",
         [a: count("第一界别", 2, SECTOR_SIZE), b: count("第二界别", 2, SECTOR_SIZE),
          c: count("第三界别", 2, SECTOR_SIZE), d: count("第四界别", 2, SECTOR_SIZE),
          e: count("第五界别", 2, SECTOR_SIZE)] => legco_nomination([a,b,c,d,e], Constituency::Committee)),
     scenario!("functional", "功能团体议员提名", [Annex(2), A(68)],
-        "本界别选民和选委会五个界别的有效提名分别核对。候选资格及选民资格另计。",
+        "本界别选民和选举委员会五个界别的有效提名分别核对。候选资格及选民资格另计。",
         [n: count("本界别选民", 10, u32::MAX), a: count("选委第一界别", 2, SECTOR_SIZE),
          b: count("选委第二界别", 2, SECTOR_SIZE), c: count("选委第三界别", 2, SECTOR_SIZE),
          d: count("选委第四界别", 2, SECTOR_SIZE), e: count("选委第五界别", 2, SECTOR_SIZE)]
          => legco_nomination([a,b,c,d,e], Constituency::Functional { local_voters: n })),
-    scenario!("district", "分区直选议员提名", [Annex(2), A(68)],
-        "选区选民和选委会五个界别的有效提名分别核对。候选资格及选民资格另计。",
+    scenario!("district", "分区直接选举议员提名", [Annex(2), A(68)],
+        "选区选民和选举委员会五个界别的有效提名分别核对。候选资格及选民资格另计。",
         [n: count("本区选民", 100, u32::MAX), a: count("选委第一界别", 2, SECTOR_SIZE),
          b: count("选委第二界别", 2, SECTOR_SIZE), c: count("选委第三界别", 2, SECTOR_SIZE),
          d: count("选委第四界别", 2, SECTOR_SIZE), e: count("选委第五界别", 2, SECTOR_SIZE)]

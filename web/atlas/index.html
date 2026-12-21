@@ -1,30 +1,32 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#faf9f6">
-<title>香港基本法 · 条文图谱</title>
-<meta name="description" content="沿主体和条文读香港基本法，在 Rust 与 WebAssembly 中推演立法会表决、法案重议和选举提名等 32 个场景。独立学习项目。">
-<meta property="og:title" content="香港基本法 · 条文图谱">
-<meta property="og:description" content="用 Rust 表达九章 160 条与三个附件，沿条文追踪程序，试算一场表决。">
+<title>香港基本法 · 條文圖譜</title>
+<meta name="description" data-sc="沿主体和条文读香港基本法，在 Rust 与 WebAssembly 中推演立法会表决、法案重议和选举提名等 32 个场景。独立学习项目。" content="沿主體和條文讀香港基本法，在 Rust 與 WebAssembly 中推演立法會表決、法案重議和選舉提名等 32 個場景。獨立學習項目。">
+<meta property="og:title" data-sc="香港基本法 · 条文图谱" content="香港基本法 · 條文圖譜">
+<meta property="og:description" data-sc="用 Rust 表达九章 160 条与三个附件，沿条文追踪程序，试算一场表决。" content="用 Rust 表達九章 160 條與三個附件，沿條文追蹤程序，試算一場表決。">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2385332f' rx='3'/%3E%3Cpath fill='none' stroke='white' stroke-width='1.6' d='M6 14l14-8 14 8H6Zm3 3h22M9 29h22M6 32h28M11 20v6m6-6v6m6-6v6m6-6v6'/%3E%3C/svg%3E">
 <script>try{let t=localStorage.getItem('hk-basic-law-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch{}</script>
-<style>/*STYLES*/</style>
+<link rel="icon" href="data:image/svg+xml;base64,/*COURT*/">
+<style>/*STYLES*/
+/*LANG_CSS*/</style>
 </head>
 <body>
 <!--ICONS-->
 <a id="skip" href="#main">跳至正文</a>
 <header class="mast">
   <div class="wrap top">
-    <a class="wordmark" href="#people" aria-label="香港基本法图谱首页"><svg aria-hidden="true"><use href="#columns"/></svg><span>香港基本法</span></a>
+    <a class="wordmark" href="#people" aria-label="香港基本法图谱首页"><svg aria-hidden="true"><image width="100%" height="100%" href="data:image/svg+xml;base64,/*COURT*/"/></svg><span>香港基本法</span></a>
     <nav id="sections" aria-label="主导航"></nav>
     <div class="tools">
+      <!--LANGUAGE-->
       <button class="quick" id="find-open" aria-label="全局搜索" aria-keyshortcuts="/"><svg class="ic"><use href="#search"/></svg><span>搜索</span><kbd>/</kbd></button>
       <a id="reader" class="text-action" href="reader.html" aria-label="打开逐条研读本" title="逐条研读本"><svg class="ic"><use href="#book"/></svg><span>研读本</span></a>
       <button id="theme" class="icon-button" aria-label="切换夜间模式"></button>
-      <a id="repo" class="text-action" href="https://github.com/doodlewind/hk-basic-law" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">GitHub <svg class="ic"><use href="#external"/></svg></a>
+      <a id="repo" class="text-action" href="/*REPOSITORY*/" target="_blank" rel="noopener noreferrer" aria-label="GitHub 仓库">GitHub <svg class="ic"><use href="#external"/></svg></a>
     </div>
   </div>
 </header>
@@ -33,13 +35,14 @@
   <span>香港基本法 · Rust 学习项目</span>
   <span>条文为转述，仅供研读。</span>
   <button id="about-open">说明与出处</button>
-  <a href="https://github.com/doodlewind/hk-basic-law/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MITNC-1.0</a>
+  <a href="/*REPOSITORY*//blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MITNC-1.0</a>
 </footer>
 <dialog id="sheet" aria-labelledby="sheet-heading">
   <div class="sheet-bar">
     <button class="icon-button" data-pop aria-label="返回上一层" title="返回上一层"><svg class="ic back"><use href="#chevron"/></svg></button>
     <nav id="crumbs" aria-label="查阅路径"></nav>
-    <a id="full" class="text-action" href="#article/75">整页打开<svg class="ic"><use href="#expand"/></svg></a>
+    <!--LANGUAGE-->
+    <a id="full" class="text-action" aria-label="整页打开" href="#article/75"><span>整页打开</span><svg class="ic"><use href="#expand"/></svg></a>
     <button class="icon-button" data-close aria-label="收起侧栏" title="收起侧栏 (Esc)"><svg class="ic"><use href="#close"/></svg></button>
   </div>
   <div id="sheet-reading" tabindex="-1"></div>
@@ -58,14 +61,14 @@
 </dialog>
 <dialog id="about" class="modal" aria-labelledby="about-title">
   <div class="modal-head"><h2 id="about-title">说明与出处</h2><button class="icon-button" data-close aria-label="关闭说明"><svg class="ic"><use href="#close"/></svg></button></div>
-  <p>本项目用 Rust 表达《中华人民共和国香港特别行政区基本法》的序言、九章 160 条正文及三个附件。条题、转述、主体分类和关联均由项目整理，点开条文可查阅官网原文。</p>
+  <p>本项目用 Rust 表达《中华人民共和国香港特别行政区基本法》的序言、九章 160 条正文及三个附件。条题、转述、主体分类和关联均由项目整理，点开条文可查阅政制及内地事务局提供的原文。</p>
   <p>附件一、二采用 2021 年修订内容。附件三的原列项目、后续增减决定和在港实施清单需分别查阅。演算只检验列明的输入与条件，不构成法律意见。</p>
-  <p>点击条号、主体或关联条目可在侧栏继续阅读，按 Esc 收起。按 / 搜索。演算由本地 WebAssembly 执行，输入留在当前页面中。交互参考 <a href="https://pocket-nexus.github.io/xiyouji/" target="_blank" rel="noopener noreferrer">西游演算</a>。</p>
-  <p class="links"><a href="https://www.basiclaw.gov.hk/sc/basiclaw/basiclaw.html" target="_blank" rel="noopener noreferrer">政府基本法网站 ↗</a><a href="https://github.com/doodlewind/hk-basic-law" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://github.com/doodlewind/hk-basic-law/releases/latest" target="_blank" rel="noopener noreferrer">离线下载 ↗</a></p>
+  <p>点击条号、主体或关联条目可在侧栏继续阅读，按 Esc 收起。按 / 搜索。繁简体均可检索。切换显示语言时，Rust 源码保留原文，方便复制。演算由本地 WebAssembly 执行，输入留在当前页面中。交互参考 <a href="https://pocket-nexus.github.io/xiyouji/" target="_blank" rel="noopener noreferrer">西游演算</a>。</p>
+  <p class="links"><a href="https://www.basiclaw.gov.hk/sc/basiclaw/basiclaw.html" target="_blank" rel="noopener noreferrer">政府基本法网站 ↗</a><a href="/*REPOSITORY*/" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="/*REPOSITORY*//releases/latest" target="_blank" rel="noopener noreferrer">离线下载 ↗</a></p>
   <!--LICENSE-->
 </dialog>
 <div id="toast" role="status" hidden></div>
-<noscript>请启用 JavaScript 与 WebAssembly，或在源码目录运行 cargo run -- 75。</noscript>
+<noscript>請啟用 JavaScript 與 WebAssembly，或在源碼目錄運行 cargo run -- 75。</noscript>
 <script>/*APP*/</script>
 </body>
 </html>
