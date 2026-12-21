@@ -12,6 +12,19 @@
 
 [![香港基本法图谱的立法会主页，展示议席构成和相关条文](docs/home.webp)](https://books-as-code.github.io/hk-basic-law/)
 
+<details>
+<summary>在 iPhone Safari 中查看图谱与第二十七条的繁简对照</summary>
+
+<p>
+  <a href="https://books-as-code.github.io/hk-basic-law/?lang=tc"><img width="31%" alt="繁体图谱的立法会主页" src="docs/safari-atlas.webp"></a>
+  <a href="https://books-as-code.github.io/hk-basic-law/reader.html?lang=tc#27"><img width="31%" alt="繁体研读本的第二十七条" src="docs/safari-reader.webp"></a>
+  <a href="https://books-as-code.github.io/hk-basic-law/reader.html?lang=sc#27"><img width="31%" alt="简体研读本的第二十七条" src="docs/safari-reader-sc.webp"></a>
+</p>
+
+截图来自 iPhone 17 模拟器中的 Safari。点击图片即可打开对应页面。
+
+</details>
+
 ## 怎样读这张图谱
 
 | 入口 | 可以试一试 |
